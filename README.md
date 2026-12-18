@@ -1,96 +1,90 @@
-# Full-Stack Personal Portfolio (የግል ፖርትፎሊዮ የሶፍትዌር ኢንጂነሪንግ ፕሮጀክት)
+Full-Stack Personal Portfolio
+Personal Portfolio – Software Engineering Project
+A modern, high-performance, and secure personal portfolio built using Laravel 11 (Backend API), Vue.js 3 + Vite (Frontend SPA), Tailwind CSS (Dark Mode / Glassmorphism), and MySQL 8 (Database).
+🚀 Key Features
+1. Zero Hardcoding (All Content Dynamically Retrieved from the Database)
+All portfolio content must be dynamically retrieved from the database rather than hardcoded into the frontend.
+- Projects & Case Studies: Dynamically display portfolio projects.
+- Tech Stack Grid: Display technical skills and technologies.
+- Career & Education Journey: Display professional experience and educational background.
+- Statistics: Interactive counters displaying:
+  - 50+ Projects
+  - 99.9% Uptime
+  - 5+ Years of Experience
+- Social Media & Contact Information: Email, GitHub, LinkedIn, Telegram, and X.
+2. User-Centered UI/UX (Based on Screenshots)
+- Hero Section: A modern landing page featuring a Cyberpunk-inspired IDE code editor design and developer avatar.
+- Tech Stack Grid: Display technologies organized into categories such as Backend, Frontend, Database, and Tools.
+- Featured Projects & Reactive Filtering: Filter projects instantly without reloading the page using reactive filtering.
+- Case Study Modal: Display detailed project information, including:
+  - Problem Solved
+  - System Architecture
+  - Database Relationships
+  - Live Demo Links
+  - GitHub Repository Links
+- About Me & Journey Timeline: Display a profile photo surrounded by a neon frame, professional experience, and educational history using a timeline layout.
+- Hire Me & Contact: Display a 2×2 grid of contact cards and a quick messaging form that saves submitted messages directly to the MySQL database.
+- Download CV: Allow visitors to download the developer's professional CV in PDF format with a single click.
+3. Robust Authentication & Security
+- Laravel Sanctum Bearer Token: Implement secure token-based authentication for all administrator API endpoints.
+- Brute-Force Rate Limiting: Restrict login attempts to a maximum of 5 attempts per minute on the /api/v1/auth/login endpoint.
+- Session Auto-Validation: Automatically validate the authentication token whenever the Admin modal is opened.
+- 401 Unauthorized Interceptor: Automatically clear the expired or invalid token and redirect the administrator to the login screen.
+- Change Password: Provide a complete interface that allows the administrator to securely replace the default password with a new, strong password.
+4. Comprehensive Two-Tier Validation System
+Implement validation on both the backend and frontend to ensure data accuracy, security, and a better user experience.
 
-በ**Laravel 11** (Backend API), **Vue.js 3 + Vite** (Frontend SPA), **Tailwind CSS** (Dark Mode / Glassmorphism) እና **MySQL 8** (Database) የተገነባ ዘመናዊ፣ ከፍተኛ ፍጥነት ያለው እና ደህንነቱ የተጠበቀ የግል ፖርትፎሊዮ።
+Dedicated Laravel Form Requests:
+- LoginRequest: Validate email and password fields with bilingual validation messages (Amharic and English).
+- ProjectRequest: Validate project title, category, summary, description, and valid URLs.
+- SkillRequest: Validate skill names (prevent duplicates) and proficiency levels (1–100%).
+- ExperienceRequest: Validate timeline dates, job titles, organizations, and experience types (career/education).
+- ProfileUpdateRequest: Validate email addresses, social media links, and profile names.
+- ChangePasswordRequest: Validate the current password and enforce strong password requirements for the new password.
+- ContactRequest: Validate email addresses and message length (minimum 10 characters).
+Client-Side Instant Validation & Inline Error Displays:
+- Implement instant validation while users are entering information.
+- Highlight invalid input fields with red borders.
+- Display clear error messages directly below the corresponding input fields.
+- Prevent invalid data from being submitted.
+- Ensure that frontend validation works consistently with backend validation rules.
+5. Full Admin Management Portal
+Provide a complete administrator dashboard that allows the portfolio owner to manage all website content without directly editing database records.
 
----
+Messages Management
+- View incoming messages.
+- Mark messages as read.
+- Delete messages.
+Projects Management
+- Create new projects.
+- Edit existing projects.
+- Delete projects.
+Skills Management
+- Add new technical skills.
+- Update skill proficiency levels.
+- Delete existing skills.
+Journey & Experience Management
+- Manage professional experience.
+- Manage educational history.
+- Add, edit, and delete timeline entries.
+Profile Settings
+- Update the developer's displayed name.
+- Update hero section and background text.
+- Manage social media links.
+- Update portfolio information directly through the database.
+Security Management
 
-## 🚀 ዋና ዋና ባህሪያት (Key Features)
-
-1. **Zero Hardcoding (ሁሉም መረጃዎች ከዳታቤዝ በቀጥታ የሚመጡ)**
-   - ፕሮጀክቶች (Projects & Case Studies)
-   - የቴክኖሎጂ ክህሎቶች (Tech Stack Grid)
-   - የህይወት ታሪክ እና ልምድ (Career & Education Journey)
-   - ስታቲስቲክስ (Interactive Counters: 50+ Projects, 99.9% Uptime, 5+ Years Experience)
-   - ማህበራዊ አውታሮች እና አድራሻዎች (Email, GitHub, LinkedIn, Telegram, X)
-
-2. **ተጠቃሚ-ተኮር ገጽታ (UI/UX - Based on Screenshots)**
-   - **Hero Section**: የመግቢያ ገጽ ከሳይበርፓንክ አይዲኢ ኮድ እና አቫታር ጋር።
-   - **Tech Stack Grid**: ቴክኖሎጂዎችን በምድብ (Backend, Frontend, Database, Tools) የሚያሳይ።
-   - **Featured Projects & Reactive Filtering**: ፕሮጀክቶችን ያለ ገጽ መጫን (instant reactive filtering) ማጣራት።
-   - **Case Study Modal**: የተፈታው ችግር (Problem Solved)፣ የስርዓት አርክቴክቸር፣ የዳታቤዝ ግንኙነት፣ የቀጥታ ማሳያ (Live Demo) እና GitHub ሊንኮች።
-   - **About Me & Journey Timeline**: በኒዮን ፍሬም የተከበበ ፎቶ፣ የስራ ልምድ እና የትምህርት ጉዞ የጊዜ ሰሌዳ።
-   - **Hire Me & Contact**: 2x2 የመገናኛ ካርዶች እና ፈጣን የመልዕክት መላኪያ ፎርም (በቀጥታ ወደ MySQL ዳታቤዝ የሚገባ)።
-   - **Download CV**: በአንድ ክሊክ የገንቢውን ሙያዊ ሲቪ (PDF) ማውረድ።
-
-3. **ጠንካራ የማረጋገጫ እና የደህንነት ስርዓት (Robust Authentication & Security)**
-   - **Laravel Sanctum Bearer Token**: ለሁሉም የአስተዳዳሪ ኤፒአይዎች ደህንነቱ የተጠበቀ ቁልፍ።
-   - **Brute-Force Rate Limiting**: በመግቢያው (`/api/v1/auth/login`) ላይ በደቂቃ ከ5 ሙከራ በላይ እንዳይደረግ መቆጣጠሪያ።
-   - **Session Auto-Validation**: የአድሚን ሞዳል ሲከፈት የቶከኑን ትክክለኛነት በራስ-ሰር ማረጋገጥ።
-   - **401 Unauthorized Interceptor**: ቶከን ሲያበቃ በቀጥታ ቶከኑን በማጽዳት ወደ መግቢያ ገጽ መመለስ።
-   - **Change Password**: አስተዳዳሪው ነባሪውን የይለፍ ቃል በአዲስ ጠንካራ የይለፍ ቃል በደህንነት የሚቀይርበት ሙሉ በይነ-ገጽ።
-
-4. **ጥራት ያለው የማጣሪያ ስርዓት (Comprehensive Two-Tier Validation)**
-   - **Dedicated Laravel Form Requests**:
-     - `LoginRequest`: የኢሜይል እና የይለፍ ቃል ማጣሪያ ከሁለት ቋንቋ (አማርኛ/እንግሊዝኛ) መልዕክቶች ጋር።
-     - `ProjectRequest`: የርዕስ፣ ምድብ፣ ማጠቃለያ፣ መግለጫ እና ትክክለኛ URL ማጣሪያ።
-     - `SkillRequest`: የክህሎት ስም (ተደጋጋፊ እንዳይሆን) እና የብቃት ደረጃ (1-100%) ማጣሪያ።
-     - `ExperienceRequest`: የጊዜ ሰሌዳ፣ የስራ መደብ፣ ተቋም እና አይነት (career/education) ማጣሪያ።
-     - `ProfileUpdateRequest`: የኢሜይል፣ የሊንኮች እና የስም ማጣሪያ።
-     - `ChangePasswordRequest`: የነባር የይለፍ ቃል ትክክለኛነት እና የአዲሱ የይለፍ ቃል ጥንካሬ ማጣሪያ።
-     - `ContactRequest`: የመልዕክት ርዝመት (ቢያንስ 10 ፊደላት) እና የኢሜይል ማጣሪያ።
-   - **Client-Side Instant Validation & Inline Error Displays**: ተጠቃሚው የተሳሳተ መረጃ ሲያስገባ በቀይ መስመር እና ከሳጥኑ ስር በሚታዩ ግልጽ የስህተት መልዕክቶች ያሳውቃል።
-
-5. **የተሟላ የአስተዳዳሪ ማስተዳደሪያ ፓነል (Full Admin Management Portal)**
-   - **Messages**: የመጡ መልዕክቶችን ማንበብ፣ Mark Read ማድረግ እና ማጥፋት።
-   - **Projects**: አዲስ ፕሮጀክት መፍጠር፣ ነባር ፕሮጀክትን ማስተካከል (Edit) እና ማጥፋት።
-   - **Skills**: አዳዲስ ክህሎቶችን መጨመር፣ የብቃት ደረጃቸውን ማስተካከል እና ማጥፋት።
-   - **Journey & Experience**: የስራ ልምድ እና የትምህርት ታሪክን ማስተዳደር።
-   - **Profile Settings**: በገጹ ላይ የሚታዩ ስሞችን፣ የጀርባ ጽሁፎችን እና ማህበራዊ አውታሮችን በቀጥታ በዳታቤዝ ማሻሻል።
-   - **Security**: የይለፍ ቃል መቀየር።
-
----
-
-## 🛠️ የቴክኖሎጂ ቁልሎች (Tech Stack)
-
-- **Backend**: Laravel 11.x, PHP 8.x, Laravel Sanctum (Token Auth)
-- **Frontend**: Vue.js 3 (Composition API), Vite, Tailwind CSS, Axios
-- **Database**: MySQL 8.0 / MariaDB (Database Name: `portfolio_db`)
-- **Testing**: PHPUnit / Pest (Automated Feature & Validation Tests)
-
----
-
-## 💻 ፕሮጀክቱን ለማስኬድ (How to Run Locally)
-
-### 1. ዳታቤዝ (Database Setup)
-MySQL ሰርቨር መብራቱን ያረጋግጡ (XAMPP / MySQL Service port 3306)። ዳታቤዙ `portfolio_db` ነው።
-
-### 2. የባክኤንድ አገልጋይ ማስኬድ (Run Laravel Backend)
-```bash
-cd Backend
-php artisan serve --port=8000
-```
-- የኤፒአይ መዳረሻ: `http://127.0.0.1:8000/api/v1`
-
-### 3. የፍሮንት-ኤንድ አገልጋይ ማስኬድ (Run Vue Frontend)
-```bash
-cd Frontend
-npm run dev
-```
-- የተጠቃሚ ገጽታ መክፈቻ: `http://localhost:5173`
-
----
-
-## 🔐 የአስተዳዳሪ መግቢያ (Admin Credentials)
-
-- **ኢሜይል (Email)**: `admin@portfolio.com`
-- **የይለፍ ቃል (Password)**: `Password123!`
-- የመግቢያ አዝራሩ በገጹ የላይኛው ቀኝ ክፍል (Navbar) ላይ **Admin** ተብሎ ይገኛል።
-
----
-
-## 🧪 ቴስቶችን ለማስኬድ (Running Automated Tests)
-
-```bash
-cd Backend
-php artisan test --filter=PortfolioApiTest
-```
+- Change the administrator password securely.
+🛠️ Technology Stack
+Component	Technology
+Backend	Laravel 11.x
+Programming Language	PHP 8.x
+Authentication	Laravel Sanctum
+Frontend	Vue.js 3 (Composition API)
+Build Tool	Vite
+CSS Framework	Tailwind CSS
+HTTP Client	Axios
+Database	MySQL 8.0 / MariaDB
+Database Name	portfolio_db
+Testing	PHPUnit / Pest
+Testing Coverage	Automated Feature & Validation Tests
