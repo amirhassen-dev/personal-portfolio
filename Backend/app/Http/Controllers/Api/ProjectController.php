@@ -30,6 +30,21 @@ class ProjectController extends Controller
             $query->where('is_featured', true);
         }
 
+        if ($request->filled('per_page')) {
+            $paginated = $query->paginate((int) $request->per_page);
+            return response()->json([
+                'status' => 'success',
+                'count' => $paginated->total(),
+                'data' => $paginated->items(),
+                'pagination' => [
+                    'current_page' => $paginated->currentPage(),
+                    'last_page' => $paginated->lastPage(),
+                    'per_page' => $paginated->perPage(),
+                    'total' => $paginated->total(),
+                ],
+            ]);
+        }
+
         $projects = $query->get();
 
         return response()->json([

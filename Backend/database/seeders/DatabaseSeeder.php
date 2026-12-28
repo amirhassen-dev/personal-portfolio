@@ -2,11 +2,18 @@
 
 namespace Database\Seeders;
 
+use App\Models\Article;
+use App\Models\ClientProfile;
 use App\Models\Experience;
 use App\Models\Message;
+use App\Models\Permission;
 use App\Models\ProfileSetting;
 use App\Models\Project;
+use App\Models\ProjectMilestone;
+use App\Models\ProjectUpdate;
+use App\Models\Role;
 use App\Models\Skill;
+use App\Models\Testimonial;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
@@ -19,14 +26,69 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // 1. Create Admin User (SRS 4.1 & FR-05)
-        User::firstOrCreate(
-            ['email' => 'admin@portfolio.com'],
+        // 0. Seed RBAC Roles & Permissions
+        $adminRole = Role::updateOrCreate(
+            ['name' => Role::ADMIN],
             [
-                'name' => 'Portfolio Administrator',
-                'password' => Hash::make('Password123!'),
+                'display_name' => 'Administrator',
+                'description' => 'Full administrative access to portfolio, content, clients, and RBAC settings.',
             ]
         );
+
+        $clientRole = Role::updateOrCreate(
+            ['name' => Role::CLIENT],
+            [
+                'display_name' => 'Client',
+                'description' => 'Restricted client access to assigned projects, milestones, documents, and own inquiries.',
+            ]
+        );
+
+        $permissionsMatrix = [
+            ['name' => 'manage_projects', 'display_name' => 'Manage Projects', 'group' => 'admin', 'description' => 'Create, edit, delete projects, milestones, and deliverables.'],
+            ['name' => 'manage_content', 'display_name' => 'Manage Portfolio Content', 'group' => 'admin', 'description' => 'Manage skills, experiences, and media uploads.'],
+            ['name' => 'manage_articles', 'display_name' => 'Manage Articles', 'group' => 'admin', 'description' => 'Create, edit, and publish engineering articles.'],
+            ['name' => 'manage_testimonials', 'display_name' => 'Manage Testimonials', 'group' => 'admin', 'description' => 'Create, edit, and publish client testimonials.'],
+            ['name' => 'manage_clients', 'display_name' => 'Manage Client Accounts', 'group' => 'admin', 'description' => 'Create, update, suspend, or remove client accounts.'],
+            ['name' => 'assign_projects', 'display_name' => 'Assign Projects', 'group' => 'admin', 'description' => 'Assign projects and set per-project client access permissions.'],
+            ['name' => 'manage_permissions', 'display_name' => 'Manage Permissions', 'group' => 'admin', 'description' => 'Configure role permissions and RBAC policies.'],
+            ['name' => 'view_messages', 'display_name' => 'View Messages & Inquiries', 'group' => 'admin', 'description' => 'View, reply to, update status, and manage contact inquiries.'],
+            ['name' => 'manage_settings', 'display_name' => 'Manage Website Settings', 'group' => 'admin', 'description' => 'Update site branding, profile, stats, and CV settings.'],
+            ['name' => 'view_analytics', 'display_name' => 'View Analytics', 'group' => 'admin', 'description' => 'Access visitor and operational dashboard metrics.'],
+            ['name' => 'view_assigned_projects', 'display_name' => 'View Assigned Projects', 'group' => 'client', 'description' => 'View projects explicitly assigned to the client account.'],
+            ['name' => 'view_project_documents', 'display_name' => 'View Project Documents', 'group' => 'client', 'description' => 'Download authorized documents on assigned projects.'],
+            ['name' => 'comment_assigned_projects', 'display_name' => 'Comment on Projects', 'group' => 'client', 'description' => 'Send messages and updates on assigned projects.'],
+            ['name' => 'view_own_inquiries', 'display_name' => 'View Own Inquiries', 'group' => 'client', 'description' => 'View and reply to inquiries owned by the client account.'],
+        ];
+
+        $permissionModels = [];
+        foreach ($permissionsMatrix as $perm) {
+            $permissionModels[$perm['name']] = Permission::updateOrCreate(
+                ['name' => $perm['name']],
+                $perm
+            );
+        }
+
+        $adminRole->permissions()->sync(collect($permissionModels)->pluck('id')->all());
+        $clientRole->permissions()->sync([
+            $permissionModels['view_assigned_projects']->id,
+            $permissionModels['view_project_documents']->id,
+            $permissionModels['comment_assigned_projects']->id,
+            $permissionModels['view_own_inquiries']->id,
+        ]);
+
+        // 1. Create Authorized Admin User (configurable via env, never exposed in frontend)
+        $adminEmail = Str::lower(trim((string) env('SEED_ADMIN_EMAIL', 'admin@portfolio.com')));
+        $adminPassword = (string) env('SEED_ADMIN_PASSWORD', 'Password123!');
+
+        $adminUser = User::firstOrCreate(
+            ['email' => $adminEmail],
+            [
+                'name' => 'Portfolio Administrator',
+                'password' => Hash::make($adminPassword),
+                'is_active' => true,
+            ]
+        );
+        $adminUser->roles()->syncWithoutDetaching([$adminRole->id]);
 
         // 2. Seed Skills (SRS 4.3 & Design Tech Stack Grid)
         $skillsData = [
@@ -342,5 +404,182 @@ class DatabaseSeeder extends Seeder
                 'ip_address' => '127.0.0.1',
             ]
         );
+
+        // 7. Seed Articles (Admin-managed)
+        $articlesData = [
+            [
+                'slug' => 'resilient-double-entry-ledgers',
+                'title' => 'Architecting Resilient Double-Entry Ledgers with Laravel 11 & ACID Guarantees',
+                'title_am' => 'በ Laravel 11 እና ACID መርሆዎች አስተማማኝ የፋይናንስ ሌጀር ሲስተም መገንባት',
+                'summary' => 'Eliminating race conditions and financial concurrency bugs using strict pessimistic row-locking and idempotency keys.',
+                'summary_am' => 'የዳታቤዝ ግጭቶችን እና የሂሳብ ስህተቶችን በ Row-Level Locking እና Idempotency Keys አማካኝነት ሙሉ በሙሉ መከላከል የሚያስችል አሰራር።',
+                'read_time' => 6,
+                'published_label' => 'Oct 2026',
+                'tags' => ['Laravel', 'MySQL', 'Architecture'],
+                'thumbnail_url' => 'https://images.unsplash.com/photo-1559526324-4b87b5e36e44?auto=format&fit=crop&w=800&q=80',
+                'is_published' => true,
+                'sort_order' => 1,
+            ],
+            [
+                'slug' => 'scaling-vue-3-glassmorphism',
+                'title' => 'Scaling Vue 3 Single Page Apps: Glassmorphism, Micro-States, and Zero FOUC',
+                'title_am' => 'ዘመናዊ የ Vue 3 አፕሊኬሽኖችን ማሳደግ፡ Glassmorphism፣ ስቴት እና ፈጣን ጭነት',
+                'summary' => 'Techniques for buttery smooth 60fps animations, reactive store patterns, and instantaneous dark/light transitions.',
+                'summary_am' => 'ፈጣን የ 60fps አኒሜሽን፣ የተማከለ ስቴት አሰራር እና ለስላሳ የ Dark/Light ገጽታ መቀያየር ቴክኒኮች።',
+                'read_time' => 5,
+                'published_label' => 'Sep 2026',
+                'tags' => ['Vue 3', 'Tailwind CSS', 'UX'],
+                'thumbnail_url' => 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=800&q=80',
+                'is_published' => true,
+                'sort_order' => 2,
+            ],
+            [
+                'slug' => 'zero-downtime-docker-pipelines',
+                'title' => 'Zero-Downtime Microservice Pipelines with Docker & Automated Health Checks',
+                'title_am' => 'ያለ መቋረጥ የሚሰሩ ማይክሮሰርቪሶች በ Docker እና በራስ-ሰር ጤና ክትትል',
+                'summary' => 'Configuring container orchestration, rolling deployments, and automated failover recovery without user interruptions.',
+                'summary_am' => 'የኮንቴይነር አደረጃጀት፣ ያለማቋረጥ የሚከናወን አዳዲስ ኮዶች ጭነት (Rolling Deployments) እና የሲስተም ጥበቃ።',
+                'read_time' => 8,
+                'published_label' => 'Aug 2026',
+                'tags' => ['Docker', 'DevOps', 'CI/CD'],
+                'thumbnail_url' => 'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=800&q=80',
+                'is_published' => true,
+                'sort_order' => 3,
+            ],
+        ];
+
+        foreach ($articlesData as $art) {
+            Article::updateOrCreate(['slug' => $art['slug']], $art);
+        }
+
+        // 8. Seed Testimonials (Admin-managed)
+        $testimonialsData = [
+            [
+                'name' => 'Marcus Vance',
+                'role' => 'VP of Engineering, CloudScale Global',
+                'role_am' => 'የኢንጂነሪንግ ምክትል ፕሬዝዳንት፣ CloudScale Global',
+                'company' => 'CloudScale',
+                'avatar_url' => 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80',
+                'rating' => 5,
+                'quote' => 'Alex architected our core API pipeline and cut response latency by 65%. A rare full-stack engineer who genuinely excels at both high-throughput backends and pixel-perfect frontends.',
+                'quote_am' => 'አሌክስ ዋናውን የኤፒአይ አሰራራችንን አሻሽሎ የፍጥነት መዘግየቱን በ65% ቀንሶታል። በጀርባ አሰራር እና በውብ የፊት-ገጽታ እኩል የተካነ ብርቅዬ ኢንጂነር ነው።',
+                'is_published' => true,
+                'sort_order' => 1,
+            ],
+            [
+                'name' => 'Sarah Lin',
+                'role' => 'Product Lead, FinPay Marketplace',
+                'role_am' => 'የምርት መሪ፣ FinPay Marketplace',
+                'company' => 'FinPay',
+                'avatar_url' => 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=200&q=80',
+                'rating' => 5,
+                'quote' => 'Working with Alex was a game-changer. The modern design system and double-entry transaction ledger were delivered ahead of schedule with zero production bugs.',
+                'quote_am' => 'ከአሌክስ ጋር መስራት ትልቅ ለውጥ አምጥቶልናል። ዘመናዊው ዲዛይን እና አስተማማኙ የፋይናንስ ሌጀር ያለምንም እንከን ከጊዜ ሰሌዳው ቀድሞ ተጠናቋል።',
+                'is_published' => true,
+                'sort_order' => 2,
+            ],
+            [
+                'name' => 'David Thorne',
+                'role' => 'Director of Technology, Apex Innovations',
+                'role_am' => 'የቴክኖሎጂ ዳይሬክተር፣ Apex Innovations',
+                'company' => 'Apex Tech',
+                'avatar_url' => 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=200&q=80',
+                'rating' => 5,
+                'quote' => 'The attention to detail in code architecture, database indexing, and accessibility standards is unmatched. Exceptional communication and technical leadership.',
+                'quote_am' => 'በኮድ አደረጃጀት፣ በዳታቤዝ ኢንዴክስ እና በደህንነት ላይ ያለው ጥንቃቄ ወደር የለውም። ታላቅ የቴክኒክ አመራር እና ግልጽ ተግባቦት ያለው ባለሙያ ነው።',
+                'is_published' => true,
+                'sort_order' => 3,
+            ],
+        ];
+
+        foreach ($testimonialsData as $testData) {
+            Testimonial::updateOrCreate(
+                ['name' => $testData['name'], 'company' => $testData['company']],
+                $testData
+            );
+        }
+
+        // 9. Seed sample client accounts ONLY in local/testing environments (for RBAC isolation testing)
+        if (app()->environment(['local', 'testing'])) {
+            $saasProject = Project::where('slug', 'saas-analytics-dashboard')->first();
+            $fintechProject = Project::where('slug', 'fintech-core-banking-api')->first();
+
+            if ($saasProject) {
+                $saasProject->update([
+                    'delivery_status' => 'in_progress',
+                    'progress_percentage' => 70,
+                    'target_launch_date' => now()->addWeeks(3)->format('Y-m-d'),
+                    'deliverables_summary' => 'Multi-tenant telemetry ingestion API, Redis caching tier, and Vue 3 analytics workspace.',
+                ]);
+
+                ProjectMilestone::firstOrCreate(
+                    ['project_id' => $saasProject->id, 'title' => 'Schema & Telemetry Pipeline'],
+                    ['description' => 'Normalized MySQL schema with composite indexing and queued writes.', 'status' => 'completed', 'completed_at' => now()->subDays(10), 'sort_order' => 1]
+                );
+                ProjectMilestone::firstOrCreate(
+                    ['project_id' => $saasProject->id, 'title' => 'Interactive Charts & Filtering'],
+                    ['description' => 'Vue 3 reactive charts and date-range drilldown.', 'status' => 'in_progress', 'due_date' => now()->addDays(7)->format('Y-m-d'), 'sort_order' => 2]
+                );
+                ProjectMilestone::firstOrCreate(
+                    ['project_id' => $saasProject->id, 'title' => 'Load Testing & Production Cutover'],
+                    ['description' => 'Benchmarking 500k daily events and zero-downtime deployment.', 'status' => 'pending', 'due_date' => now()->addWeeks(3)->format('Y-m-d'), 'sort_order' => 3]
+                );
+                ProjectUpdate::firstOrCreate(
+                    ['project_id' => $saasProject->id, 'sender_role' => 'admin', 'body' => 'Telemetry ingestion benchmarks completed under 70ms p95 latency. Moving into dashboard QA.'],
+                    ['user_id' => $adminUser->id, 'is_internal' => false]
+                );
+            }
+
+            if ($fintechProject) {
+                $fintechProject->update([
+                    'delivery_status' => 'in_review',
+                    'progress_percentage' => 90,
+                    'target_launch_date' => now()->addDays(10)->format('Y-m-d'),
+                    'deliverables_summary' => 'Double-entry ledger core API, idempotent webhooks, and security audit report.',
+                ]);
+            }
+
+            $clientA = User::firstOrCreate(
+                ['email' => 'client.a@example.com'],
+                ['name' => 'Sarah Lin', 'password' => Hash::make('ClientPass123!'), 'is_active' => true]
+            );
+            $clientA->roles()->syncWithoutDetaching([$clientRole->id]);
+            ClientProfile::firstOrCreate(
+                ['user_id' => $clientA->id],
+                ['company_name' => 'CloudScale Global', 'job_title' => 'Product Lead', 'status' => 'active']
+            );
+            if ($saasProject) {
+                $clientA->assignedProjects()->syncWithoutDetaching([
+                    $saasProject->id => [
+                        'access_level' => 'collaborator',
+                        'can_view_documents' => true,
+                        'can_comment' => true,
+                        'assigned_by' => $adminUser->id,
+                        'assigned_at' => now(),
+                    ],
+                ]);
+            }
+
+            $clientB = User::firstOrCreate(
+                ['email' => 'client.b@example.com'],
+                ['name' => 'Marcus Vance', 'password' => Hash::make('ClientPass123!'), 'is_active' => true]
+            );
+            $clientB->roles()->syncWithoutDetaching([$clientRole->id]);
+            ClientProfile::firstOrCreate(
+                ['user_id' => $clientB->id],
+                ['company_name' => 'FinPay Marketplace', 'job_title' => 'VP of Engineering', 'status' => 'active']
+            );
+            if ($fintechProject) {
+                $clientB->assignedProjects()->syncWithoutDetaching([
+                    $fintechProject->id => [
+                        'access_level' => 'viewer',
+                        'can_view_documents' => true,
+                        'can_comment' => false,
+                        'assigned_by' => $adminUser->id,
+                        'assigned_at' => now(),
+                    ],
+                ]);
+            }
+        }
     }
 }

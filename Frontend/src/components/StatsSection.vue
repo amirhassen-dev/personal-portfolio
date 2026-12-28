@@ -1,34 +1,24 @@
 <template>
-  <section class="py-12 sm:py-16 relative z-10">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      
-      <!-- Stats Grid -->
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
+  <section v-if="displayStats.length > 0" class="py-8 sm:py-12 relative z-10">
+    <div class="dc-container">
+      <div
+        class="grid gap-4 sm:gap-5"
+        :class="gridColsClass"
+      >
         <div
           v-for="(item, idx) in displayStats"
-          :key="idx"
-          class="relative group rounded-2xl p-[1px] transition-all duration-300 hover:-translate-y-1"
-          :class="getCardBorderClass(item.accent)"
+          :key="`${item.label}-${idx}`"
+          v-reveal="idx * 55"
+          class="dc-card p-5 sm:p-6 flex flex-col justify-center"
         >
-          <div class="h-full bg-[#0E1424]/85 backdrop-blur-md rounded-2xl p-5 sm:p-6 flex flex-col items-center text-center transition-all group-hover:bg-[#121a30]">
-            
-            <!-- Value with neon glow -->
-            <span
-              class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight mb-2 transition-transform duration-300 group-hover:scale-105"
-              :class="getValueColorClass(item.accent)"
-            >
-              {{ item.value }}
-            </span>
-
-            <!-- Label -->
-            <span class="text-xs sm:text-sm font-medium text-slate-300">
-              {{ item.label }}
-            </span>
-
-          </div>
+          <span class="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#0B1220] dark:text-[#F4F7FA] tabular-nums">
+            {{ item.value }}
+          </span>
+          <span class="text-xs sm:text-sm text-slate-600 dark:text-[#A1ACBA] mt-1 font-medium">
+            {{ item.label }}
+          </span>
         </div>
       </div>
-
     </div>
   </section>
 </template>
@@ -40,47 +30,43 @@ const props = defineProps({
   stats: {
     type: Array,
     default: () => [],
-  }
+  },
+  projectsCount: {
+    type: Number,
+    default: 0,
+  },
+  skillsCount: {
+    type: Number,
+    default: 0,
+  },
+  articlesCount: {
+    type: Number,
+    default: 0,
+  },
+  experiencesCount: {
+    type: Number,
+    default: 0,
+  },
 })
 
-const defaultStats = [
-  { value: '50+', label: 'Projects Completed', accent: 'cyan' },
-  { value: '99.9%', label: 'Uptime Architected', accent: 'emerald' },
-  { value: '5+', label: 'Years Experience', accent: 'purple' },
-  { value: '100%', label: 'Client Satisfaction', accent: 'pink' },
-]
-
+// Use only verified backend stats; when unavailable, fall back to factual live counts from loaded data
 const displayStats = computed(() => {
-  return (props.stats && props.stats.length > 0) ? props.stats : defaultStats
+  if (Array.isArray(props.stats) && props.stats.length > 0) {
+    return props.stats.filter((s) => s && s.value && s.label)
+  }
+
+  const derived = []
+  if (props.projectsCount > 0) derived.push({ value: String(props.projectsCount), label: 'Published Projects' })
+  if (props.skillsCount > 0) derived.push({ value: String(props.skillsCount), label: 'Technologies Used' })
+  if (props.articlesCount > 0) derived.push({ value: String(props.articlesCount), label: 'Engineering Articles' })
+  if (props.experiencesCount > 0) derived.push({ value: String(props.experiencesCount), label: 'Career Milestones' })
+  return derived
 })
 
-const getCardBorderClass = (accent) => {
-  switch (accent) {
-    case 'cyan':
-      return 'bg-gradient-to-b from-cyan-500/40 via-cyan-500/10 to-transparent shadow-[0_0_20px_-5px_rgba(6,182,212,0.25)]'
-    case 'emerald':
-    case 'green':
-      return 'bg-gradient-to-b from-emerald-500/40 via-emerald-500/10 to-transparent shadow-[0_0_20px_-5px_rgba(16,185,129,0.25)]'
-    case 'purple':
-      return 'bg-gradient-to-b from-purple-500/40 via-purple-500/10 to-transparent shadow-[0_0_20px_-5px_rgba(168,85,247,0.25)]'
-    case 'pink':
-    default:
-      return 'bg-gradient-to-b from-pink-500/40 via-pink-500/10 to-transparent shadow-[0_0_20px_-5px_rgba(236,72,153,0.25)]'
-  }
-}
-
-const getValueColorClass = (accent) => {
-  switch (accent) {
-    case 'cyan':
-      return 'text-cyan-400 drop-shadow-[0_0_12px_rgba(6,182,212,0.6)]'
-    case 'emerald':
-    case 'green':
-      return 'text-emerald-400 drop-shadow-[0_0_12px_rgba(16,185,129,0.6)]'
-    case 'purple':
-      return 'text-purple-400 drop-shadow-[0_0_12px_rgba(168,85,247,0.6)]'
-    case 'pink':
-    default:
-      return 'text-pink-400 drop-shadow-[0_0_12px_rgba(236,72,153,0.6)]'
-  }
-}
+const gridColsClass = computed(() => {
+  const len = displayStats.value.length
+  if (len <= 2) return 'grid-cols-2'
+  if (len === 3) return 'grid-cols-1 sm:grid-cols-3'
+  return 'grid-cols-2 lg:grid-cols-4'
+})
 </script>

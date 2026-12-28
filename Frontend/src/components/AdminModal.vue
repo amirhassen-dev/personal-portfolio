@@ -4,12 +4,12 @@
     <div class="fixed inset-0 bg-black/85 backdrop-blur-md" @click="$emit('close')"></div>
 
     <!-- Admin Window -->
-    <div class="relative w-full max-w-5xl rounded-2xl bg-[#0B101E] border border-cyan-500/30 shadow-[0_0_50px_rgba(6,182,212,0.25)] overflow-hidden z-10 my-4 flex flex-col max-h-[92vh]">
+    <div class="relative w-full max-w-5xl rounded-2xl bg-white dark:bg-[#0B101E] border border-slate-200 dark:border-cyan-500/30 shadow-2xl dark:shadow-[0_0_50px_rgba(6,182,212,0.25)] overflow-hidden z-10 my-4 flex flex-col max-h-[92vh] text-slate-900 dark:text-white">
       
       <!-- Top Header -->
-      <div class="p-4 sm:p-5 bg-[#080C17] border-b border-white/10 flex items-center justify-between">
+      <div class="p-4 sm:p-5 bg-slate-50 dark:bg-[#080C17] border-b border-slate-200 dark:border-white/10 flex items-center justify-between">
         <div class="flex items-center space-x-3">
-          <div class="w-9 h-9 rounded-xl bg-cyan-500/20 border border-cyan-500/40 flex items-center justify-center text-cyan-400">
+          <div class="w-9 h-9 rounded-xl bg-cyan-500/10 dark:bg-cyan-500/20 border border-cyan-500/30 dark:border-cyan-500/40 flex items-center justify-center text-cyan-600 dark:text-cyan-400">
             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
               <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
@@ -17,14 +17,14 @@
           </div>
           <div>
             <div class="flex items-center space-x-2">
-              <h3 class="text-sm sm:text-base font-bold text-white font-mono">
+              <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white font-mono">
                 Admin Management Portal
               </h3>
-              <span v-if="isAuthenticated" class="px-2 py-0.5 rounded-full text-[10px] font-mono bg-emerald-500/20 text-emerald-400 border border-emerald-500/40">
-                Authorized
+              <span v-if="isAuthenticated && isAdmin" class="px-2 py-0.5 rounded-full text-[10px] font-mono bg-emerald-500/10 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 dark:border-emerald-500/40">
+                Administrator
               </span>
             </div>
-            <p class="text-xs text-slate-400 hidden sm:block">
+            <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">
               Full control over projects, skills, journey, messages, profile, and security.
             </p>
           </div>
@@ -32,77 +32,30 @@
 
         <button
           @click="$emit('close')"
-          class="w-8 h-8 rounded-full bg-white/5 border border-white/10 text-slate-400 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+          class="w-8 h-8 rounded-full bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white flex items-center justify-center transition-colors cursor-pointer"
         >
           ✕
         </button>
       </div>
 
-      <!-- Main Body: If Not Authenticated Show Login -->
-      <div v-if="!isAuthenticated" class="p-6 sm:p-12 flex flex-col items-center justify-center text-center">
-        <div class="w-16 h-16 rounded-2xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 mb-4 shadow-glow-cyan">
-          <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <!-- Access Control Guard (Authentication handled exclusively via unified AuthModal) -->
+      <div v-if="!isAuthenticated || !isAdmin" class="p-8 sm:p-12 flex flex-col items-center justify-center text-center space-y-4">
+        <div class="w-14 h-14 rounded-2xl bg-rose-500/10 border border-rose-500/30 flex items-center justify-center text-rose-500">
+          <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
           </svg>
         </div>
-        <h4 class="text-xl font-bold text-white mb-1">የአስተዳዳሪ መግቢያ (Admin Authentication)</h4>
-        <p class="text-xs text-slate-400 mb-6 max-w-md">
-          ይህ የአስተዳዳሪ ክፍል በLaravel Sanctum እና በብሩት-ፎርስ መከላከያ (Rate Limiting) የተጠበቀ ነው። እባክዎ የተፈቀደለትን መረጃ ያስገቡ።
+        <h4 class="text-lg font-bold text-slate-900 dark:text-white">Administrator Authorization Required</h4>
+        <p class="text-xs text-slate-500 dark:text-slate-400 max-w-sm">
+          This dashboard is restricted to authorized administrator accounts verified by the backend RBAC middleware.
         </p>
-
-        <form @submit.prevent="handleLogin" class="w-full max-w-sm space-y-4 text-left">
-          <div v-if="loginGeneralError" class="p-3 rounded-xl bg-rose-500/20 border border-rose-500/40 text-rose-300 text-xs">
-            {{ loginGeneralError }}
-          </div>
-
-          <div>
-            <label class="block text-xs font-semibold text-slate-300 mb-1">Email (ኢሜይል) *</label>
-            <input
-              v-model="loginEmail"
-              type="email"
-              placeholder="admin@portfolio.com"
-              @input="handleLoginInput('email')"
-              @blur="handleLoginBlur('email')"
-              class="w-full px-4 py-2.5 rounded-xl bg-[#080d19] border text-white text-sm focus:outline-none transition-colors"
-              :class="getLoginInputClass('email')"
-            />
-            <span v-if="loginErrors.email" class="text-xs text-rose-400 mt-1 block">
-              {{ Array.isArray(loginErrors.email) ? loginErrors.email[0] : loginErrors.email }}
-            </span>
-          </div>
-
-          <div>
-            <label class="block text-xs font-semibold text-slate-300 mb-1">Password (የይለፍ ቃል) *</label>
-            <input
-              v-model="loginPassword"
-              type="password"
-              placeholder="••••••••"
-              @input="handleLoginInput('password')"
-              @blur="handleLoginBlur('password')"
-              class="w-full px-4 py-2.5 rounded-xl bg-[#080d19] border text-white text-sm focus:outline-none transition-colors"
-              :class="getLoginInputClass('password')"
-            />
-            <span v-if="loginErrors.password" class="text-xs text-rose-400 mt-1 block">
-              {{ Array.isArray(loginErrors.password) ? loginErrors.password[0] : loginErrors.password }}
-            </span>
-          </div>
-
-          <div class="text-[11px] text-slate-400 bg-white/5 p-2.5 rounded-xl border border-white/5">
-            Default Demo: <span class="text-cyan-300 font-mono">admin@portfolio.com</span> / <span class="text-cyan-300 font-mono">Password123!</span>
-          </div>
-
-          <button
-            type="submit"
-            :disabled="loginLoading"
-            class="w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-400 to-emerald-400 text-black font-bold text-sm shadow-glow-cyan hover:opacity-95 transition-all disabled:opacity-50 cursor-pointer flex items-center justify-center space-x-2"
-          >
-            <svg v-if="loginLoading" class="animate-spin w-4 h-4 text-black" viewBox="0 0 24 24" fill="none">
-              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
-            </svg>
-            <span>{{ loginLoading ? 'በማረጋገጥ ላይ... (Authenticating)' : 'Sign In with Sanctum' }}</span>
-          </button>
-        </form>
+        <button
+          type="button"
+          @click="$emit('close')"
+          class="px-5 py-2 rounded-full bg-slate-900 dark:bg-cyan-400 text-white dark:text-[#041016] text-xs font-semibold cursor-pointer"
+        >
+          Close
+        </button>
       </div>
 
       <!-- Authenticated Admin Dashboard -->
@@ -137,64 +90,240 @@
         <!-- Tab Contents Area -->
         <div class="p-4 sm:p-6 overflow-y-auto flex-1 space-y-6">
 
-          <!-- 1. MESSAGES TAB -->
+          <!-- 0. OVERVIEW / ANALYTICS TAB -->
+          <AdminOverviewTab v-if="activeTab === 'overview'" />
+
+          <!-- 0b. CLIENTS, ASSIGNMENTS & PERMISSIONS TAB -->
+          <AdminClientsTab
+            v-if="activeTab === 'clients'"
+            :projects="projects"
+            @clients-updated="clientAccounts = $event"
+          />
+
+          <!-- 0c. ARTICLES & TESTIMONIALS TAB -->
+          <AdminContentTab
+            v-if="activeTab === 'content'"
+            @content-updated="emit('refresh-data')"
+          />
+
+          <!-- 1. MESSAGES & CLIENT COMMUNICATION TAB -->
           <div v-if="activeTab === 'messages'" class="space-y-4">
-            <div class="flex items-center justify-between">
-              <div>
-                <h4 class="text-sm font-bold text-white font-mono">
-                  Received Contact Messages ({{ messages.length }})
-                </h4>
-                <p class="text-xs text-slate-400">የመጡ መልዕክቶችን ይመልከቱ፣ አንብበው እንደጨረሱ ምልክት ያድርጉ ወይም ያጥፉ።</p>
-              </div>
-              <button @click="fetchMessages" class="text-xs text-cyan-400 hover:underline cursor-pointer">
-                Refresh
-              </button>
-            </div>
 
-            <div v-if="messages.length === 0" class="text-center py-10 text-slate-500 text-xs font-mono">
-              ምንም መልዕክት የለም (No contact messages received yet).
-            </div>
+            <!-- Conversation Thread View when a message is selected -->
+            <div v-if="selectedMessage" class="space-y-4">
+              <div class="flex items-center justify-between pb-3 border-b border-white/10">
+                <button
+                  type="button"
+                  @click="selectedMessage = null"
+                  class="text-xs text-cyan-400 hover:underline flex items-center space-x-1 cursor-pointer font-mono"
+                >
+                  <span>← ተመለስ (Back to All Inquiries)</span>
+                </button>
 
-            <div v-for="msg in messages" :key="msg.id" class="p-4 rounded-xl bg-white/[0.03] border transition-colors" :class="msg.is_read ? 'border-white/5' : 'border-cyan-500/40 bg-cyan-950/10'">
-              <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-                <div>
-                  <div class="flex items-center space-x-2">
-                    <span class="text-sm font-bold text-white">{{ msg.sender_name }}</span>
-                    <span class="text-xs font-mono text-cyan-400">({{ msg.sender_email }})</span>
-                    <span v-if="!msg.is_read" class="px-2 py-0.5 rounded text-[10px] bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">
-                      New
-                    </span>
-                  </div>
-                  <div class="text-xs text-slate-400 mt-0.5 font-mono">
-                    Project: <span class="text-slate-200">{{ msg.project_type || 'General Inquiry' }}</span>
-                    <span v-if="msg.budget_range" class="ml-2">| Budget: <span class="text-emerald-300">{{ msg.budget_range }}</span></span>
-                  </div>
-                </div>
-
+                <!-- Status Selector -->
                 <div class="flex items-center space-x-2">
-                  <button
-                    v-if="!msg.is_read"
-                    @click="markRead(msg.id)"
-                    class="px-2.5 py-1 rounded bg-white/5 text-[11px] text-cyan-300 hover:bg-cyan-500/20 cursor-pointer"
+                  <span class="text-xs text-slate-400 font-mono">ሁኔታ (Status):</span>
+                  <select
+                    :value="selectedMessage.status || 'pending'"
+                    @change="handleChangeStatus($event.target.value)"
+                    :disabled="updatingStatus"
+                    class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold border appearance-none cursor-pointer focus:outline-none"
+                    :class="getStatusClasses(selectedMessage.status)"
                   >
-                    Mark Read
-                  </button>
-                  <button
-                    @click="deleteMsg(msg.id)"
-                    class="px-2.5 py-1 rounded bg-rose-500/10 text-[11px] text-rose-400 hover:bg-rose-500/20 cursor-pointer"
-                  >
-                    Delete
-                  </button>
+                    <option value="pending" class="bg-[#0c1322] text-amber-400">🟡 Pending Review</option>
+                    <option value="in_progress" class="bg-[#0c1322] text-cyan-400">🔵 In Progress</option>
+                    <option value="needs_revision" class="bg-[#0c1322] text-purple-400">🟣 Needs Revision</option>
+                    <option value="completed" class="bg-[#0c1322] text-emerald-400">🟢 Completed</option>
+                    <option value="cancelled" class="bg-[#0c1322] text-rose-400">🔴 Cancelled</option>
+                  </select>
                 </div>
               </div>
 
-              <p class="text-xs sm:text-sm text-slate-300 mt-3 p-3 rounded-lg bg-black/40 border border-white/5 leading-relaxed">
-                {{ msg.message }}
-              </p>
-              <span class="text-[10px] text-slate-500 mt-2 block font-mono">
-                Received: {{ new Date(msg.created_at).toLocaleString() }}
-              </span>
+              <!-- Client Info Header Card -->
+              <div class="p-4 rounded-xl bg-white/[0.02] border border-white/10 text-xs flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <div class="font-bold text-white text-sm flex items-center space-x-2">
+                    <span>{{ selectedMessage.sender_name }}</span>
+                    <span class="text-xs font-mono text-cyan-400">({{ selectedMessage.sender_email }})</span>
+                  </div>
+                  <div class="text-slate-400 mt-1 font-mono">
+                    Project: <span class="text-slate-200">{{ selectedMessage.project_type || 'General Inquiry' }}</span>
+                    <span v-if="selectedMessage.budget_range" class="ml-2">| Budget: <span class="text-emerald-400">{{ selectedMessage.budget_range }}</span></span>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono text-slate-500">
+                  <select
+                    :value="selectedMessage.user_id || ''"
+                    @change="handleLinkMessageClient(selectedMessage.id, $event.target.value)"
+                    class="px-2 py-1 rounded-lg bg-black/40 border border-white/10 text-[11px] text-slate-200"
+                    title="Link inquiry to a registered client account"
+                  >
+                    <option value="">Unlinked inquiry</option>
+                    <option v-for="c in clientAccounts" :key="c.id" :value="c.id">
+                      Client: {{ c.name }} ({{ c.email }})
+                    </option>
+                  </select>
+                  <span>Received: {{ new Date(selectedMessage.created_at).toLocaleString() }}</span>
+                </div>
+              </div>
+
+              <!-- Conversation Stream -->
+              <div class="space-y-3 max-h-[360px] overflow-y-auto pr-1">
+                <div
+                  v-for="item in (selectedMessage.conversations || [])"
+                  :key="item.id"
+                  class="flex flex-col"
+                  :class="item.sender_type === 'admin' ? 'items-end' : (item.sender_type === 'system' ? 'items-center my-1' : 'items-start')"
+                >
+                  <div
+                    v-if="item.sender_type === 'system'"
+                    class="px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[10px] font-mono text-slate-400"
+                  >
+                    ⚡ {{ item.message }} &bull; {{ new Date(item.created_at).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) }}
+                  </div>
+
+                  <div
+                    v-else-if="item.sender_type === 'admin'"
+                    class="max-w-[85%] rounded-2xl rounded-tr-sm p-3.5 bg-cyan-950/40 border border-cyan-500/40 text-slate-100 text-xs shadow-sm"
+                  >
+                    <div class="flex items-center justify-end space-x-2 mb-1">
+                      <span class="text-[10px] font-mono text-slate-500">{{ new Date(item.created_at).toLocaleString() }}</span>
+                      <span class="px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-mono text-[9px] font-bold">Admin (You)</span>
+                    </div>
+                    <p class="leading-relaxed whitespace-pre-line">{{ item.message }}</p>
+                  </div>
+
+                  <div
+                    v-else
+                    class="max-w-[85%] rounded-2xl rounded-tl-sm p-3.5 bg-white/[0.04] border border-emerald-500/30 text-slate-100 text-xs shadow-sm"
+                  >
+                    <div class="flex items-center space-x-2 mb-1">
+                      <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono text-[9px] font-bold">Client</span>
+                      <span class="text-[10px] font-mono text-slate-500">{{ new Date(item.created_at).toLocaleString() }}</span>
+                    </div>
+                    <p class="leading-relaxed whitespace-pre-line">{{ item.message }}</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Admin Reply Box -->
+              <form @submit.prevent="handleSendAdminReply" class="pt-2 border-t border-white/10 space-y-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-300 mb-1">
+                    ለደንበኛው ምላሽ ይላኩ (Reply to Client)
+                  </label>
+                  <textarea
+                    v-model="adminReplyText"
+                    rows="3"
+                    required
+                    placeholder="Type your response to the client..."
+                    class="w-full px-3 py-2 rounded-xl bg-black/50 border border-white/10 text-white text-xs focus:outline-none focus:border-cyan-400 resize-none"
+                  ></textarea>
+                </div>
+
+                <div class="flex items-center justify-between">
+                  <label class="flex items-center space-x-2 text-xs text-slate-300 cursor-pointer">
+                    <input type="checkbox" v-model="notifyEmailClient" class="rounded accent-cyan-400" />
+                    <span>በኢሜይል ማሳወቂያ ላክ (Send Email Notification via Gmail)</span>
+                  </label>
+
+                  <button
+                    type="submit"
+                    :disabled="sendingAdminReply || !adminReplyText.trim()"
+                    class="px-5 py-2 rounded-xl bg-gradient-to-r from-cyan-400 to-emerald-400 text-black font-bold text-xs uppercase tracking-wider hover:opacity-95 disabled:opacity-50 transition-all cursor-pointer flex items-center space-x-1.5"
+                  >
+                    <svg v-if="sendingAdminReply" class="animate-spin w-3.5 h-3.5 text-black" viewBox="0 0 24 24" fill="none">
+                      <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                      <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                    </svg>
+                    <span>{{ sendingAdminReply ? 'በመላክ ላይ...' : 'Send Reply & Notify' }}</span>
+                  </button>
+                </div>
+              </form>
             </div>
+
+            <!-- List View of Inquiries when no message is selected -->
+            <div v-else class="space-y-4">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h4 class="text-sm font-bold text-white font-mono">
+                    Received Project Inquiries ({{ messages.length }})
+                  </h4>
+                  <p class="text-xs text-slate-400">የደንበኛ ጥያቄዎችን ይመልከቱ፣ ሁኔታ ይቀይሩ፣ በቀጥታ ምላሽ ይስጡ እና በኢሜይል ያሳውቁ።</p>
+                </div>
+                <button @click="fetchMessages" class="text-xs text-cyan-400 hover:underline cursor-pointer">
+                  Refresh
+                </button>
+              </div>
+
+              <div v-if="messages.length === 0" class="text-center py-10 text-slate-500 text-xs font-mono">
+                ምንም መልዕክት የለም (No contact messages received yet).
+              </div>
+
+              <div
+                v-for="msg in messages"
+                :key="msg.id"
+                class="p-4 rounded-xl bg-white/[0.03] border transition-colors hover:border-white/20"
+                :class="msg.is_read ? 'border-white/5' : 'border-cyan-500/40 bg-cyan-950/10'"
+              >
+                <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                  <div>
+                    <div class="flex items-center space-x-2">
+                      <span class="text-sm font-bold text-white">{{ msg.sender_name }}</span>
+                      <span class="text-xs font-mono text-cyan-400">({{ msg.sender_email }})</span>
+                      <span
+                        class="px-2 py-0.5 rounded text-[10px] font-mono border"
+                        :class="getStatusClasses(msg.status)"
+                      >
+                        {{ getStatusLabel(msg.status) }}
+                      </span>
+                      <span v-if="!msg.is_read" class="px-2 py-0.5 rounded text-[10px] bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">
+                        New
+                      </span>
+                    </div>
+                    <div class="text-xs text-slate-400 mt-0.5 font-mono">
+                      Project: <span class="text-slate-200">{{ msg.project_type || 'General Inquiry' }}</span>
+                      <span v-if="msg.budget_range" class="ml-2">| Budget: <span class="text-emerald-300">{{ msg.budget_range }}</span></span>
+                      <span class="ml-2 text-slate-500">| {{ msg.conversations_count || 1 }} messages</span>
+                    </div>
+                  </div>
+
+                  <div class="flex items-center space-x-2">
+                    <button
+                      @click="openMessageConversation(msg)"
+                      class="px-3 py-1 rounded bg-cyan-500/20 text-xs text-cyan-300 hover:bg-cyan-500/30 font-semibold cursor-pointer flex items-center space-x-1"
+                    >
+                      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                      </svg>
+                      <span>ውይይትና ምላሽ (Reply)</span>
+                    </button>
+                    <button
+                      v-if="!msg.is_read"
+                      @click="markRead(msg.id)"
+                      class="px-2.5 py-1 rounded bg-white/5 text-[11px] text-slate-300 hover:bg-white/10 cursor-pointer"
+                    >
+                      Mark Read
+                    </button>
+                    <button
+                      @click="deleteMsg(msg.id)"
+                      class="px-2.5 py-1 rounded bg-rose-500/10 text-[11px] text-rose-400 hover:bg-rose-500/20 cursor-pointer"
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </div>
+
+                <p class="text-xs text-slate-300 mt-2.5 p-2.5 rounded-lg bg-black/40 border border-white/5 line-clamp-2 leading-relaxed">
+                  {{ msg.message }}
+                </p>
+                <span class="text-[10px] text-slate-500 mt-1.5 block font-mono">
+                  Received: {{ new Date(msg.created_at).toLocaleString() }}
+                </span>
+              </div>
+            </div>
+
           </div>
 
           <!-- 2. PROJECTS TAB (Create, Edit, Delete with Inline Validation) -->
@@ -317,7 +446,7 @@
                       class="w-full px-3 py-2 rounded-lg bg-black/50 border text-white text-xs focus:outline-none focus:border-cyan-400"
                       :class="projectErrors.thumbnail_url ? 'border-rose-500' : 'border-white/10'"
                     />
-                    <img v-if="projectForm.thumbnail_url" :src="projectForm.thumbnail_url" class="w-8 h-8 rounded object-cover border border-cyan-500/30 shrink-0" />
+                    <img v-if="projectForm.thumbnail_url" :src="projectForm.thumbnail_url" alt="Project thumbnail preview" width="32" height="32" loading="lazy" decoding="async" class="w-8 h-8 rounded object-cover border border-cyan-500/30 shrink-0" />
                   </div>
                   <span v-if="projectErrors.thumbnail_url" class="text-xs text-rose-400 mt-1 block">{{ projectErrors.thumbnail_url[0] }}</span>
                 </div>
@@ -389,6 +518,14 @@
               </div>
             </form>
 
+            <!-- Client Delivery Manager (Milestones, Documents, Progress, Updates) -->
+            <AdminProjectDeliveryDrawer
+              v-if="deliveryProjectId"
+              :project-id="deliveryProjectId"
+              @close="deliveryProjectId = null"
+              @updated="emit('refresh-data')"
+            />
+
             <!-- Projects Table -->
             <div class="space-y-3">
               <div
@@ -406,6 +543,12 @@
                 </div>
 
                 <div class="flex items-center space-x-2 shrink-0">
+                  <button
+                    @click="deliveryProjectId = proj.id"
+                    class="px-3 py-1.5 rounded-lg bg-emerald-500/10 text-xs text-emerald-400 hover:bg-emerald-500/20 transition-colors cursor-pointer"
+                  >
+                    Delivery
+                  </button>
                   <button
                     @click="openProjectForm(proj)"
                     class="px-3 py-1.5 rounded-lg bg-cyan-500/10 text-xs text-cyan-400 hover:bg-cyan-500/20 transition-colors cursor-pointer"
@@ -728,6 +871,17 @@
                 <textarea v-model="profileForm.hero_subtitle" rows="2" class="w-full px-3 py-2 rounded-lg bg-[#080d19] border border-white/10 text-white text-xs focus:outline-none focus:border-cyan-400"></textarea>
               </div>
 
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-300 mb-1">About Heading</label>
+                  <input v-model="profileForm.about_heading" placeholder="About Me" class="w-full px-3 py-2 rounded-lg bg-[#080d19] border border-white/10 text-white text-xs focus:outline-none focus:border-cyan-400" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-300 mb-1">About Lead (Catchphrase)</label>
+                  <input v-model="profileForm.about_lead" placeholder="My passion for bridging..." class="w-full px-3 py-2 rounded-lg bg-[#080d19] border border-white/10 text-white text-xs focus:outline-none focus:border-cyan-400" />
+                </div>
+              </div>
+
               <div>
                 <label class="block text-xs font-semibold text-slate-300 mb-1">About Bio</label>
                 <textarea v-model="profileForm.about_bio" rows="3" class="w-full px-3 py-2 rounded-lg bg-[#080d19] border border-white/10 text-white text-xs focus:outline-none focus:border-cyan-400"></textarea>
@@ -746,39 +900,203 @@
                   </div>
                   <div class="flex items-center space-x-2">
                     <input v-model="profileForm.avatar_url" placeholder="https://... or upload" class="w-full px-3 py-2 rounded-lg bg-[#080d19] border border-white/10 text-white text-xs focus:outline-none focus:border-cyan-400" />
-                    <img v-if="profileForm.avatar_url" :src="profileForm.avatar_url" class="w-8 h-8 rounded-full object-cover border border-cyan-500/40 shrink-0" />
+                    <img v-if="profileForm.avatar_url" :src="profileForm.avatar_url" alt="Profile avatar preview" width="32" height="32" loading="lazy" decoding="async" class="w-8 h-8 rounded-full object-cover border border-cyan-500/40 shrink-0" />
                   </div>
                 </div>
 
                 <div>
                   <div class="flex items-center justify-between mb-1">
-                    <label class="block text-xs font-semibold text-slate-300">CV URL / PDF Document</label>
-                    <label class="text-[11px] text-emerald-400 hover:text-emerald-300 cursor-pointer flex items-center space-x-1">
-                      <span v-if="uploadingCv">Uploading...</span>
-                      <span v-else>📄 Upload CV (PDF)</span>
-                      <input type="file" accept=".pdf" class="hidden" @change="handleUploadCv" :disabled="uploadingCv" />
-                    </label>
+                    <label class="block text-xs font-semibold text-slate-300">CV Document (PDF ሰነድ)</label>
+                    <div class="flex items-center space-x-2">
+                      <a
+                        :href="api.getDownloadCvUrl()"
+                        target="_blank"
+                        class="text-[11px] text-cyan-400 hover:text-cyan-300 flex items-center space-x-1"
+                        title="Preview CV as visitors will see it"
+                      >
+                        <span>👁️ Preview CV</span>
+                      </a>
+                      <label class="text-[11px] text-emerald-400 hover:text-emerald-300 cursor-pointer flex items-center space-x-1">
+                        <span v-if="uploadingCv">Uploading...</span>
+                        <span v-else>📤 Upload New PDF</span>
+                        <input type="file" accept=".pdf" class="hidden" @change="handleUploadCv" :disabled="uploadingCv" />
+                      </label>
+                    </div>
                   </div>
-                  <input v-model="profileForm.cv_url" placeholder="/api/v1/download-cv or file URL" class="w-full px-3 py-2 rounded-lg bg-[#080d19] border border-white/10 text-white text-xs focus:outline-none focus:border-cyan-400" />
+                  <div class="flex items-center space-x-2">
+                    <input
+                      v-model="profileForm.cv_url"
+                      placeholder="/api/v1/download-cv or uploaded path"
+                      class="w-full px-3 py-2 rounded-lg bg-[#080d19] border border-white/10 text-white text-xs focus:outline-none focus:border-cyan-400 font-mono"
+                    />
+                    <button
+                      type="button"
+                      @click="profileForm.cv_url = '/api/v1/download-cv'"
+                      class="px-2.5 py-2 text-[10px] rounded-lg bg-white/5 border border-white/10 text-slate-400 hover:text-white shrink-0 cursor-pointer"
+                      title="Reset to database auto-generated dynamic resume"
+                    >
+                      Reset Auto
+                    </button>
+                  </div>
+                  <p class="text-[10px] text-slate-400 mt-1">
+                    {{ isCustomCvUploaded ? '✓ Custom uploaded PDF active in MySQL.' : 'ℹ️ Using auto-generated dynamic resume from MySQL.' }}
+                  </p>
                 </div>
               </div>
 
-              <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+              <!-- Contact & Social Links (syncs Hero, About, Contact & Footer) -->
+              <div class="pt-4 border-t border-slate-200 dark:border-white/10 space-y-3">
                 <div>
-                  <label class="block text-xs font-semibold text-slate-300 mb-1">Email</label>
-                  <input v-model="profileForm.email" class="w-full px-3 py-2 rounded-lg bg-[#080d19] border border-white/10 text-white text-xs focus:outline-none focus:border-cyan-400" />
+                  <h5 class="text-xs font-mono font-bold uppercase tracking-wider text-cyan-600 dark:text-cyan-400">
+                    Contact &amp; Social Links
+                  </h5>
+                  <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                    Updates your Contact section, Hero, About, and Footer automatically. Include <span class="font-mono">https://</span> for external links, or leave a field blank to hide it.
+                  </p>
                 </div>
-                <div>
-                  <label class="block text-xs font-semibold text-slate-300 mb-1">GitHub URL</label>
-                  <input v-model="profileForm.github_url" class="w-full px-3 py-2 rounded-lg bg-[#080d19] border border-white/10 text-white text-xs focus:outline-none focus:border-cyan-400" />
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  <div>
+                    <label for="profile-email" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Email Address</label>
+                    <input
+                      id="profile-email"
+                      v-model="profileForm.email"
+                      type="email"
+                      placeholder="you@example.com"
+                      class="w-full px-3 py-2 rounded-lg bg-[#080d19] border text-slate-900 dark:text-white text-xs focus:outline-none focus:border-cyan-400"
+                      :class="profileErrors.email ? 'border-rose-500' : 'border-slate-200 dark:border-white/10'"
+                    />
+                    <span v-if="profileErrors.email" class="text-[11px] text-rose-500 dark:text-rose-400 mt-1 block">{{ profileErrors.email[0] }}</span>
+                  </div>
+
+                  <div>
+                    <div class="flex items-center justify-between mb-1">
+                      <label for="profile-github" class="block text-xs font-semibold text-slate-700 dark:text-slate-300">GitHub URL</label>
+                      <a
+                        v-if="normalizeLinkPreview(profileForm.github_url)"
+                        :href="normalizeLinkPreview(profileForm.github_url)"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="text-[10px] font-mono text-cyan-600 dark:text-cyan-400 hover:underline"
+                      >
+                        Test &nearr;
+                      </a>
+                    </div>
+                    <input
+                      id="profile-github"
+                      v-model="profileForm.github_url"
+                      type="text"
+                      placeholder="https://github.com/username"
+                      class="w-full px-3 py-2 rounded-lg bg-[#080d19] border text-slate-900 dark:text-white text-xs focus:outline-none focus:border-cyan-400"
+                      :class="profileErrors.github_url ? 'border-rose-500' : 'border-slate-200 dark:border-white/10'"
+                    />
+                    <span v-if="profileErrors.github_url" class="text-[11px] text-rose-500 dark:text-rose-400 mt-1 block">{{ profileErrors.github_url[0] }}</span>
+                  </div>
+
+                  <div>
+                    <div class="flex items-center justify-between mb-1">
+                      <label for="profile-linkedin" class="block text-xs font-semibold text-slate-700 dark:text-slate-300">LinkedIn URL</label>
+                      <a
+                        v-if="normalizeLinkPreview(profileForm.linkedin_url)"
+                        :href="normalizeLinkPreview(profileForm.linkedin_url)"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="text-[10px] font-mono text-cyan-600 dark:text-cyan-400 hover:underline"
+                      >
+                        Test &nearr;
+                      </a>
+                    </div>
+                    <input
+                      id="profile-linkedin"
+                      v-model="profileForm.linkedin_url"
+                      type="text"
+                      placeholder="https://linkedin.com/in/username"
+                      class="w-full px-3 py-2 rounded-lg bg-[#080d19] border text-slate-900 dark:text-white text-xs focus:outline-none focus:border-cyan-400"
+                      :class="profileErrors.linkedin_url ? 'border-rose-500' : 'border-slate-200 dark:border-white/10'"
+                    />
+                    <span v-if="profileErrors.linkedin_url" class="text-[11px] text-rose-500 dark:text-rose-400 mt-1 block">{{ profileErrors.linkedin_url[0] }}</span>
+                  </div>
+
+                  <div>
+                    <div class="flex items-center justify-between mb-1">
+                      <label for="profile-telegram" class="block text-xs font-semibold text-slate-700 dark:text-slate-300">Telegram URL</label>
+                      <a
+                        v-if="normalizeLinkPreview(profileForm.telegram_url)"
+                        :href="normalizeLinkPreview(profileForm.telegram_url)"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="text-[10px] font-mono text-cyan-600 dark:text-cyan-400 hover:underline"
+                      >
+                        Test &nearr;
+                      </a>
+                    </div>
+                    <input
+                      id="profile-telegram"
+                      v-model="profileForm.telegram_url"
+                      type="text"
+                      placeholder="https://t.me/username"
+                      class="w-full px-3 py-2 rounded-lg bg-[#080d19] border text-slate-900 dark:text-white text-xs focus:outline-none focus:border-cyan-400"
+                      :class="profileErrors.telegram_url ? 'border-rose-500' : 'border-slate-200 dark:border-white/10'"
+                    />
+                    <span v-if="profileErrors.telegram_url" class="text-[11px] text-rose-500 dark:text-rose-400 mt-1 block">{{ profileErrors.telegram_url[0] }}</span>
+                  </div>
+
+                  <div>
+                    <div class="flex items-center justify-between mb-1">
+                      <label for="profile-twitter" class="block text-xs font-semibold text-slate-700 dark:text-slate-300">X / Twitter URL</label>
+                      <a
+                        v-if="normalizeLinkPreview(profileForm.twitter_url)"
+                        :href="normalizeLinkPreview(profileForm.twitter_url)"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="text-[10px] font-mono text-cyan-600 dark:text-cyan-400 hover:underline"
+                      >
+                        Test &nearr;
+                      </a>
+                    </div>
+                    <input
+                      id="profile-twitter"
+                      v-model="profileForm.twitter_url"
+                      type="text"
+                      placeholder="https://x.com/username"
+                      class="w-full px-3 py-2 rounded-lg bg-[#080d19] border text-slate-900 dark:text-white text-xs focus:outline-none focus:border-cyan-400"
+                      :class="profileErrors.twitter_url ? 'border-rose-500' : 'border-slate-200 dark:border-white/10'"
+                    />
+                    <span v-if="profileErrors.twitter_url" class="text-[11px] text-rose-500 dark:text-rose-400 mt-1 block">{{ profileErrors.twitter_url[0] }}</span>
+                  </div>
                 </div>
-                <div>
-                  <label class="block text-xs font-semibold text-slate-300 mb-1">LinkedIn URL</label>
-                  <input v-model="profileForm.linkedin_url" class="w-full px-3 py-2 rounded-lg bg-[#080d19] border border-white/10 text-white text-xs focus:outline-none focus:border-cyan-400" />
-                </div>
-                <div>
-                  <label class="block text-xs font-semibold text-slate-300 mb-1">Telegram URL</label>
-                  <input v-model="profileForm.telegram_url" class="w-full px-3 py-2 rounded-lg bg-[#080d19] border border-white/10 text-white text-xs focus:outline-none focus:border-cyan-400" />
+              </div>
+
+              <!-- Editable Stats Counters (መረጃዎች & አሃዞች) -->
+              <div class="pt-2 border-t border-white/10">
+                <label class="block text-xs font-semibold text-slate-300 mb-2">
+                  Stats Metrics (አሃዛዊ መረጃዎች - 4 ካርዶች በMySQL የሚቀመጡ)
+                </label>
+                <div v-if="Array.isArray(profileForm.stats)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                  <div
+                    v-for="(st, sIdx) in profileForm.stats"
+                    :key="sIdx"
+                    class="p-3 rounded-xl bg-[#080d19] border border-white/10 space-y-1.5"
+                  >
+                    <div class="flex items-center justify-between text-[11px] text-slate-400 font-mono">
+                      <span>Card #{{ sIdx + 1 }}</span>
+                      <span class="text-cyan-400 uppercase text-[10px]">{{ st.accent || 'cyan' }}</span>
+                    </div>
+                    <div>
+                      <label class="block text-[10px] text-slate-400">Value (e.g. 50+, 5+)</label>
+                      <input
+                        v-model="st.value"
+                        class="w-full px-2.5 py-1.5 rounded-lg bg-[#0e1628] border border-white/10 text-white text-xs font-bold focus:outline-none focus:border-cyan-400"
+                      />
+                    </div>
+                    <div>
+                      <label class="block text-[10px] text-slate-400">Label (መግለጫ)</label>
+                      <input
+                        v-model="st.label"
+                        class="w-full px-2.5 py-1.5 rounded-lg bg-[#0e1628] border border-white/10 text-white text-xs focus:outline-none focus:border-cyan-400"
+                      />
+                    </div>
+                  </div>
                 </div>
               </div>
 
@@ -877,8 +1195,18 @@
 </template>
 
 <script setup>
-import { ref, reactive, onMounted, onUnmounted, watch } from 'vue'
+import { ref, reactive, computed, onMounted, watch } from 'vue'
 import { api } from '../services/api'
+import { normalizeSocialUrl, safeExternalUrl } from '../utils/urlHelpers'
+import { useAuth } from '../composables/useAuth'
+import { useToast } from '../composables/useToast'
+import AdminOverviewTab from './admin/AdminOverviewTab.vue'
+import AdminClientsTab from './admin/AdminClientsTab.vue'
+import AdminContentTab from './admin/AdminContentTab.vue'
+import AdminProjectDeliveryDrawer from './admin/AdminProjectDeliveryDrawer.vue'
+
+const toast = useToast()
+const { isAuthenticated, isAdmin, logout } = useAuth()
 
 const props = defineProps({
   isOpen: Boolean,
@@ -897,28 +1225,23 @@ const props = defineProps({
   },
 })
 
-const emit = defineEmits(['close', 'refresh-data'])
+const emit = defineEmits(['close', 'refresh-data', 'signed-out'])
 
-const isAuthenticated = ref(!!localStorage.getItem('portfolio_token'))
-const loginEmail = ref('admin@portfolio.com')
-const loginPassword = ref('Password123!')
-const loginLoading = ref(false)
-const loginGeneralError = ref('')
-const loginErrors = ref({})
-const loginTouched = reactive({
-  email: false,
-  password: false,
-})
-
-const activeTab = ref('messages')
+const activeTab = ref('overview')
 const adminTabs = [
-  { id: 'messages', name: 'Messages' },
+  { id: 'overview', name: 'Overview' },
+  { id: 'clients', name: 'Clients & Access' },
   { id: 'projects', name: 'Projects' },
+  { id: 'content', name: 'Articles & Reviews' },
+  { id: 'messages', name: 'Messages' },
   { id: 'skills', name: 'Skills & Tech' },
   { id: 'experiences', name: 'Journey & Experience' },
   { id: 'profile', name: 'Profile Settings' },
   { id: 'security', name: 'Security' },
 ]
+
+const clientAccounts = ref([])
+const deliveryProjectId = ref(null)
 
 const messages = ref([])
 const unreadMessagesCount = ref(0)
@@ -977,6 +1300,7 @@ const expForm = reactive({
 // Profile State
 const profileSaving = ref(false)
 const profileSaveNotice = ref('')
+const profileErrors = ref({})
 const profileForm = reactive({ ...props.currentProfile })
 
 // Password Security State
@@ -1001,140 +1325,55 @@ watch(() => props.currentProfile, (newVal) => {
   }
 }, { deep: true, immediate: true })
 
-// Check session validity whenever modal opens
+// Refresh admin data whenever modal opens as verified admin
 watch(() => props.isOpen, async (isOpen) => {
-  if (isOpen && isAuthenticated.value) {
-    try {
-      await api.getCurrentUser()
-      fetchMessages()
-    } catch {
-      localStorage.removeItem('portfolio_token')
-      isAuthenticated.value = false
-    }
+  if (isOpen && isAuthenticated.value && isAdmin.value) {
+    fetchMessages()
+    fetchClientsList()
   }
 })
 
-// 401 Unauthorized listener
-const handleUnauthorized = () => {
-  isAuthenticated.value = false
-  loginGeneralError.value = 'የክፍለ-ጊዜው (Session) ገደብ አልቋል፤ እባክዎ እንደገና ይግቡ (Session expired, please sign in).'
+const fetchClientsList = async () => {
+  try {
+    const res = await api.getClients()
+    clientAccounts.value = res.data?.data || []
+  } catch {
+    clientAccounts.value = []
+  }
+}
+
+const handleLinkMessageClient = async (messageId, userId) => {
+  try {
+    await api.linkMessageToClient(messageId, userId ? Number(userId) : null)
+    if (selectedMessage.value?.id === messageId) {
+      selectedMessage.value.user_id = userId ? Number(userId) : null
+    }
+    toast.success('Inquiry client assignment updated.')
+  } catch (err) {
+    toast.error(err.response?.data?.message || 'Failed to link client.')
+  }
 }
 
 onMounted(() => {
-  window.addEventListener('auth:unauthorized', handleUnauthorized)
-  if (isAuthenticated.value) {
+  if (isAuthenticated.value && isAdmin.value) {
     fetchMessages()
+    fetchClientsList()
   }
 })
-
-onUnmounted(() => {
-  window.removeEventListener('auth:unauthorized', handleUnauthorized)
-})
-
-// 1. Authentication Handlers & Real-Time Validation
-const validateLoginEmail = () => {
-  const val = loginEmail.value.trim()
-  if (!val) {
-    loginErrors.value = { ...loginErrors.value, email: ['እባክዎ ኢሜይል ያስገቡ (Email address is required).'] }
-    return false
-  }
-  const emailRegex = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$/
-  if (!emailRegex.test(val)) {
-    loginErrors.value = { ...loginErrors.value, email: ['እባክዎ ትክክለኛ የኢሜይል ቅርጸት ያስገቡ (Valid email format required, e.g. admin@portfolio.com).'] }
-    return false
-  }
-  const newErr = { ...loginErrors.value }
-  delete newErr.email
-  loginErrors.value = newErr
-  return true
-}
-
-const validateLoginPassword = () => {
-  const val = loginPassword.value
-  if (!val) {
-    loginErrors.value = { ...loginErrors.value, password: ['እባክዎ የይለፍ ቃል ያስገቡ (Password is required).'] }
-    return false
-  }
-  if (val.length < 6) {
-    loginErrors.value = { ...loginErrors.value, password: ['የይለፍ ቃል ቢያንስ 6 ፊደላት መሆን አለበት (Password must be at least 6 characters).'] }
-    return false
-  }
-  const newErr = { ...loginErrors.value }
-  delete newErr.password
-  loginErrors.value = newErr
-  return true
-}
-
-const handleLoginInput = (field) => {
-  if (loginTouched[field] || loginErrors.value[field]) {
-    if (field === 'email') validateLoginEmail()
-    if (field === 'password') validateLoginPassword()
-  }
-}
-
-const handleLoginBlur = (field) => {
-  loginTouched[field] = true
-  if (field === 'email') validateLoginEmail()
-  if (field === 'password') validateLoginPassword()
-}
-
-const getLoginInputClass = (field) => {
-  if (loginTouched[field] && loginErrors.value[field]) {
-    return 'border-rose-500/80 focus:border-rose-400 focus:ring-1 focus:ring-rose-400'
-  }
-  if (loginTouched[field] && !loginErrors.value[field] && (field === 'email' ? loginEmail.value.trim() : loginPassword.value)) {
-    return 'border-emerald-500/60 focus:border-emerald-400'
-  }
-  return 'border-white/10 focus:border-cyan-400'
-}
-
-const handleLogin = async () => {
-  loginTouched.email = true
-  loginTouched.password = true
-  loginGeneralError.value = ''
-
-  const isEmailValid = validateLoginEmail()
-  const isPassValid = validateLoginPassword()
-
-  if (!isEmailValid || !isPassValid) {
-    loginGeneralError.value = 'እባክዎ መረጃዎን በትክክል ያስገቡ (Please fill in valid authentication credentials).'
-    return
-  }
-
-  loginLoading.value = true
-  loginErrors.value = {}
-
-  try {
-    const res = await api.login({
-      email: loginEmail.value,
-      password: loginPassword.value,
-    })
-    localStorage.setItem('portfolio_token', res.data.token)
-    isAuthenticated.value = true
-    await fetchMessages()
-  } catch (err) {
-    if (err.response?.status === 422) {
-      loginErrors.value = err.response.data.errors || {}
-      loginGeneralError.value = err.response.data.message || 'እባክዎ መረጃዎን በትክክል ያስገቡ።'
-    } else if (err.response?.status === 429) {
-      loginGeneralError.value = 'የመግባት ሙከራዎች በዝተዋል፤ እባክዎ ከ1 ደቂቃ በኋላ እንደገና ይሞክሩ (Rate limited: 5 attempts/min).'
-    } else {
-      loginGeneralError.value = err.response?.data?.message || 'መግባት አልተቻለም፤ መረጃውን ያረጋግጡ (Authentication failed).'
-    }
-  } finally {
-    loginLoading.value = false
-  }
-}
 
 const handleLogout = async () => {
-  try {
-    await api.logout()
-  } catch (_) {}
-  localStorage.removeItem('portfolio_token')
-  isAuthenticated.value = false
+  await logout()
+  emit('signed-out')
+  emit('close')
 }
 
-// 2. Messages Handlers
+// 2. Messages & Client Communication Handlers
+const selectedMessage = ref(null)
+const adminReplyText = ref('')
+const sendingAdminReply = ref(false)
+const updatingStatus = ref(false)
+const notifyEmailClient = ref(true)
+
 const fetchMessages = async () => {
   if (!isAuthenticated.value) return
   try {
@@ -1142,6 +1381,83 @@ const fetchMessages = async () => {
     messages.value = res.data.data
     unreadMessagesCount.value = res.data.unread_count || 0
   } catch (_) {}
+}
+
+const openMessageConversation = async (msg) => {
+  try {
+    const res = await api.getAdminMessage(msg.id)
+    selectedMessage.value = res.data.data
+    adminReplyText.value = ''
+    if (!msg.is_read) {
+      msg.is_read = true
+      unreadMessagesCount.value = Math.max(0, unreadMessagesCount.value - 1)
+    }
+  } catch (err) {
+    toast.error('መልዕክቱን ማምጣት አልተቻለም', 'ስህተት')
+  }
+}
+
+const handleSendAdminReply = async () => {
+  if (!selectedMessage.value || !adminReplyText.value.trim()) return
+  sendingAdminReply.value = true
+  try {
+    const res = await api.replyAdminMessage(selectedMessage.value.id, {
+      message: adminReplyText.value.trim(),
+      notify_email: notifyEmailClient.value,
+    })
+    if (!selectedMessage.value.conversations) selectedMessage.value.conversations = []
+    selectedMessage.value.conversations.push(res.data.data.conversation)
+    adminReplyText.value = ''
+    toast.success(res.data.message || 'ምላሹ ለደንበኛው ተልኳል!', 'ተሳክቷል')
+    fetchMessages()
+  } catch (err) {
+    toast.error(err.response?.data?.message || 'ምላሽ መላክ አልተቻለም', 'ስህተት')
+  } finally {
+    sendingAdminReply.value = false
+  }
+}
+
+const handleChangeStatus = async (newStatus) => {
+  if (!selectedMessage.value || !newStatus) return
+  updatingStatus.value = true
+  try {
+    const res = await api.updateAdminMessageStatus(selectedMessage.value.id, {
+      status: newStatus,
+    })
+    selectedMessage.value = res.data.data
+    toast.success(res.data.message || 'ሁኔታው ተቀይሯል', 'ተሻሽሏል')
+    fetchMessages()
+  } catch (err) {
+    toast.error(err.response?.data?.message || 'ሁኔታውን መቀየር አልተቻለም', 'ስህተት')
+  } finally {
+    updatingStatus.value = false
+  }
+}
+
+const getStatusLabel = (status) => {
+  const map = {
+    pending: 'Pending',
+    in_progress: 'In Progress',
+    needs_revision: 'Needs Revision',
+    completed: 'Completed',
+    cancelled: 'Cancelled',
+  }
+  return map[status] || status || 'Pending'
+}
+
+const getStatusClasses = (status) => {
+  switch (status) {
+    case 'in_progress':
+      return 'bg-cyan-500/20 border-cyan-500/50 text-cyan-300'
+    case 'completed':
+      return 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300'
+    case 'needs_revision':
+      return 'bg-purple-500/20 border-purple-500/50 text-purple-300'
+    case 'cancelled':
+      return 'bg-rose-500/20 border-rose-500/50 text-rose-300'
+    default:
+      return 'bg-amber-500/20 border-amber-500/50 text-amber-300'
+  }
 }
 
 const markRead = async (id) => {
@@ -1155,6 +1471,9 @@ const deleteMsg = async (id) => {
   if (!confirm('ይህ መልዕክት ይሰረዝ? (Delete this message?)')) return
   try {
     await api.deleteMessage(id)
+    if (selectedMessage.value?.id === id) {
+      selectedMessage.value = null
+    }
     await fetchMessages()
   } catch (_) {}
 }
@@ -1228,9 +1547,10 @@ const deleteProj = async (id) => {
   if (!confirm('ፕሮጀክቱ ከዳታቤዝ ይሰረዝ? (Delete this project?)')) return
   try {
     await api.deleteProject(id)
+    toast.success('ፕሮጀክት በተሳካ ሁኔታ ተሰርዟል')
     emit('refresh-data')
   } catch (err) {
-    alert('ስህተት: ' + (err.response?.data?.message || err.message))
+    toast.error(err.response?.data?.message || err.message, 'የፕሮጀክት ስረዛ አልተሳካም')
   }
 }
 
@@ -1265,8 +1585,10 @@ const handleSaveSkill = async () => {
   try {
     if (isEditingSkill.value) {
       await api.updateSkill(editingSkillId.value, skillForm)
+      toast.success('ክህሎት በተሳካ ሁኔታ ተሻሽሏል')
     } else {
       await api.createSkill(skillForm)
+      toast.success('አዲስ ክህሎት በተሳካ ሁኔታ ተፈጥሯል')
     }
     showSkillForm.value = false
     emit('refresh-data')
@@ -1274,7 +1596,7 @@ const handleSaveSkill = async () => {
     if (err.response?.status === 422) {
       skillErrors.value = err.response.data.errors || {}
     } else {
-      alert('ስህተት: ' + (err.response?.data?.message || err.message))
+      toast.error(err.response?.data?.message || err.message, 'የክህሎት ማስቀመጥ ስህተት')
     }
   } finally {
     skillSaving.value = false
@@ -1285,9 +1607,10 @@ const deleteSkill = async (id) => {
   if (!confirm('ይህ ክህሎት ይሰረዝ? (Delete this skill?)')) return
   try {
     await api.deleteSkill(id)
+    toast.success('ክህሎት በተሳካ ሁኔታ ተሰርዟል')
     emit('refresh-data')
   } catch (err) {
-    alert('ስህተት: ' + (err.response?.data?.message || err.message))
+    toast.error(err.response?.data?.message || err.message, 'የክህሎት ስረዛ አልተሳካም')
   }
 }
 
@@ -1324,8 +1647,10 @@ const handleSaveExp = async () => {
   try {
     if (isEditingExp.value) {
       await api.updateExperience(editingExpId.value, expForm)
+      toast.success('የስራ ልምድ መረጃ ተሻሽሏል')
     } else {
       await api.createExperience(expForm)
+      toast.success('አዲስ የስራ ልምድ መረጃ ተመዝግቧል')
     }
     showExpForm.value = false
     emit('refresh-data')
@@ -1333,7 +1658,7 @@ const handleSaveExp = async () => {
     if (err.response?.status === 422) {
       expErrors.value = err.response.data.errors || {}
     } else {
-      alert('ስህተት: ' + (err.response?.data?.message || err.message))
+      toast.error(err.response?.data?.message || err.message, 'የስራ ልምድ ማስቀመጥ ስህተት')
     }
   } finally {
     expSaving.value = false
@@ -1344,22 +1669,49 @@ const deleteExp = async (id) => {
   if (!confirm('ይህ የስራ ልምድ ወይም የትምህርት መረጃ ይሰረዝ? (Delete experience?)')) return
   try {
     await api.deleteExperience(id)
+    toast.success('የስራ ልምድ መረጃ ተሰርዟል')
     emit('refresh-data')
   } catch (err) {
-    alert('ስህተት: ' + (err.response?.data?.message || err.message))
+    toast.error(err.response?.data?.message || err.message, 'የስራ ልምድ ስረዛ አልተሳካም')
   }
 }
 
 // 6. Profile Handlers
+const SOCIAL_URL_FIELDS = ['github_url', 'linkedin_url', 'telegram_url', 'twitter_url']
+
+const normalizeLinkPreview = (raw) => safeExternalUrl(raw)
+
 const handleSaveProfile = async () => {
-  profileSaving.value = true
   profileSaveNotice.value = ''
+  profileErrors.value = {}
+
+  const localErrors = {}
+  for (const field of SOCIAL_URL_FIELDS) {
+    const res = normalizeSocialUrl(profileForm[field])
+    if (!res.ok) {
+      localErrors[field] = [res.error]
+    } else {
+      profileForm[field] = res.value
+    }
+  }
+
+  if (Object.keys(localErrors).length > 0) {
+    profileErrors.value = localErrors
+    toast.error('Please fix the highlighted social link URLs.')
+    return
+  }
+
+  profileSaving.value = true
   try {
-    await api.updateProfile(profileForm)
+    const res = await api.updateProfile(profileForm)
     profileSaveNotice.value = 'መረጃዎች በMySQL ዳታቤዝ ላይ ተሻሽለዋል! (Profile updated in MySQL!)'
-    emit('refresh-data')
+    toast.success('የመገለጫ መረጃዎች በተሳካ ሁኔታ ተሻሽለዋል')
+    emit('refresh-data', res.data?.data)
   } catch (err) {
-    alert('ስህተት: ' + (err.response?.data?.message || err.message))
+    if (err.response?.status === 422) {
+      profileErrors.value = err.response.data.errors || {}
+    }
+    toast.error(err.response?.data?.message || err.message, 'የመገለጫ መረጃ ስህተት')
   } finally {
     profileSaving.value = false
   }
@@ -1475,8 +1827,9 @@ const handleUploadProjectThumbnail = async (event) => {
   try {
     const res = await api.uploadFile(file, 'thumbnails')
     projectForm.thumbnail_url = res.data.data.url
+    toast.success('የፕሮጀክት ማሳያ ምስል ተጭኗል')
   } catch (err) {
-    alert('የምስል ጭነት ስህተት: ' + (err.response?.data?.message || err.message))
+    toast.error(err.response?.data?.message || err.message, 'የምስል ጭነት ስህተት')
   } finally {
     uploadingThumbnail.value = false
     event.target.value = ''
@@ -1490,13 +1843,18 @@ const handleUploadAvatar = async (event) => {
   try {
     const res = await api.uploadFile(file, 'avatars')
     profileForm.avatar_url = res.data.data.url
+    toast.success('የመገለጫ ፎቶ (Avatar) ተጭኗል')
   } catch (err) {
-    alert('የአቫታር ጭነት ስህተት: ' + (err.response?.data?.message || err.message))
+    toast.error(err.response?.data?.message || err.message, 'የአቫታር ጭነት ስህተት')
   } finally {
     uploadingAvatar.value = false
     event.target.value = ''
   }
 }
+
+const isCustomCvUploaded = computed(() => {
+  return profileForm.cv_url && profileForm.cv_url !== '/api/v1/download-cv' && profileForm.cv_url.includes('/storage/')
+})
 
 const handleUploadCv = async (event) => {
   const file = event.target.files?.[0]
@@ -1505,8 +1863,12 @@ const handleUploadCv = async (event) => {
   try {
     const res = await api.uploadFile(file, 'cv')
     profileForm.cv_url = res.data.data.url
+    // Automatically persist to MySQL profile_settings
+    await api.updateProfile(profileForm)
+    toast.success('የሲቪ (PDF) ሰነድ ተጭኖ በMySQL ዳታቤዝ ተቀምጧል! (CV uploaded & saved to database!)')
+    emit('refresh-data')
   } catch (err) {
-    alert('የሲቪ ጭነት ስህተት: ' + (err.response?.data?.message || err.message))
+    toast.error(err.response?.data?.message || err.message, 'የሲቪ ጭነት ስህተት')
   } finally {
     uploadingCv.value = false
     event.target.value = ''

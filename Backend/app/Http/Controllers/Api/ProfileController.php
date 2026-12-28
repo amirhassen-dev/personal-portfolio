@@ -35,14 +35,16 @@ class ProfileController extends Controller
      */
     public function update(ProfileUpdateRequest $request): JsonResponse
     {
-        $profile = ProfileSetting::firstOrCreate(['id' => 1]);
+        $profile = ProfileSetting::first() ?? new ProfileSetting();
         $validated = $request->validated();
 
-        $profile->update($validated);
+        $profile->fill($validated);
+        $profile->save();
 
         return response()->json([
+            'status' => 'success',
             'message' => 'የግል መረጃ እና ማስተካከያዎች ተሻሽለዋል (Profile settings updated successfully)',
-            'data' => $profile,
+            'data' => $profile->fresh(),
         ]);
     }
 
@@ -89,11 +91,13 @@ class ProfileController extends Controller
     }
 
     /**
-     * FR-06: Download CV (PDF)
+     * FR-06: Download / Preview CV (PDF)
      */
-    public function downloadCv(): BinaryFileResponse|JsonResponse|\Illuminate\Http\RedirectResponse
+    public function downloadCv(Request $request): BinaryFileResponse|JsonResponse|\Illuminate\Http\RedirectResponse
     {
         $profile = ProfileSetting::first();
+        $downloadFilename = ($profile && $profile->developer_name ? \Illuminate\Support\Str::slug($profile->developer_name) : 'Full-Stack-Developer') . '-CV.pdf';
+        $forceDownload = $request->boolean('download');
 
         if ($profile && ! empty($profile->cv_url)) {
             $cvUrl = $profile->cv_url;
@@ -101,9 +105,14 @@ class ProfileController extends Controller
                 $relativePath = \Illuminate\Support\Str::after($cvUrl, '/storage/');
                 $customPath = storage_path('app/public/' . $relativePath);
                 if (file_exists($customPath)) {
-                    $fileName = ($profile->developer_name ? \Illuminate\Support\Str::slug($profile->developer_name) : 'Full-Stack-Developer') . '-CV.pdf';
-                    return response()->download($customPath, $fileName, [
+                    if ($forceDownload) {
+                        return response()->download($customPath, $downloadFilename, [
+                            'Content-Type' => 'application/pdf',
+                        ]);
+                    }
+                    return response()->file($customPath, [
                         'Content-Type' => 'application/pdf',
+                        'Content-Disposition' => 'inline; filename="' . $downloadFilename . '"',
                     ]);
                 }
             } elseif (filter_var($cvUrl, FILTER_VALIDATE_URL)) {
@@ -111,19 +120,39 @@ class ProfileController extends Controller
             }
         }
 
-        $path = storage_path('app/public/cv/developer-cv.pdf');
+        // Dynamically generate a rich, professional Resume from MySQL database data (No blank white page)
+        $skills = \App\Models\Skill::orderBy('sort_order', 'asc')->pluck('name')->toArray();
+        $experiences = \App\Models\Experience::where('type', 'career')->orderBy('sort_order', 'asc')->get()->toArray();
+        $education = \App\Models\Experience::where('type', 'education')->orderBy('sort_order', 'asc')->get()->toArray();
 
-        if (! file_exists($path)) {
-            // Generate a placeholder PDF file if none exists
-            if (! is_dir(dirname($path))) {
-                mkdir(dirname($path), 0777, true);
-            }
-            $dummyPdfContent = "%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n3 0 obj<</Type/Page/MediaBox[0 0 612 792]/Parent 2 0 R/Resources<<>>>>endobj\nxref\n0 4\n0000000000 65535 f \n0000000009 00000 n \n0000000052 00000 n \n0000000101 00000 n \ntrailer<</Size 4/Root 1 0 R>>\nstartxref\n178\n%%EOF";
-            file_put_contents($path, $dummyPdfContent);
+        $cvData = [
+            'name' => $profile->developer_name ?? 'Senior Full-Stack Developer',
+            'tagline' => $profile->tagline ?? 'FULL-STACK DEVELOPER // SPECIALIST',
+            'email' => $profile->email ?? 'hello@developer.com',
+            'github' => $profile->github_url ?? 'https://github.com/developer',
+            'linkedin' => $profile->linkedin_url ?? 'https://linkedin.com/in/developer',
+            'bio' => $profile->about_bio ?? ($profile->hero_subtitle ?? 'Experienced Full-Stack Developer specializing in high-concurrency Laravel APIs, resilient MySQL database schemas, and reactive Vue 3 user interfaces.'),
+            'skills' => !empty($skills) ? $skills : ['Laravel', 'Vue.js', 'MySQL', 'Tailwind CSS', 'Docker', 'Redis', 'PHP', 'JavaScript'],
+            'experiences' => $experiences,
+            'education' => $education,
+        ];
+
+        $pdfBinary = \App\Services\CvGeneratorService::generatePdf($cvData);
+        $path = storage_path('app/public/cv/developer-cv.pdf');
+        if (!is_dir(dirname($path))) {
+            mkdir(dirname($path), 0777, true);
+        }
+        file_put_contents($path, $pdfBinary);
+
+        if ($forceDownload) {
+            return response()->download($path, $downloadFilename, [
+                'Content-Type' => 'application/pdf',
+            ]);
         }
 
-        return response()->download($path, 'Full-Stack-Developer-CV.pdf', [
+        return response()->file($path, [
             'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'inline; filename="' . $downloadFilename . '"',
         ]);
     }
 }

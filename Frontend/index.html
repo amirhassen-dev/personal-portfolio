@@ -3,43 +3,57 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2300e676' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polygon points='12 2 2 7 12 12 22 7 12 2'/><polyline points='2 17 12 22 22 17'/><polyline points='2 12 12 17 22 12'/></svg>" />
-    
-    <title>DEV.CRAFT | Senior Full-Stack Engineer & Cloud Architect</title>
-    
-    <!-- SEO Primary Meta Tags -->
-    <meta name="title" content="DEV.CRAFT | Senior Full-Stack Engineer & Cloud Architect" />
-    <meta name="description" content="Personal Portfolio of Senior Full-Stack Engineer specializing in Laravel 11, Vue.js 3, high-concurrency MySQL schemas, and reactive glassmorphic interfaces." />
-    <meta name="keywords" content="Full-Stack Developer, Laravel 11, Vue 3, MySQL, Tailwind CSS, API Development, Software Engineer, Portfolio, REST API, Microservices" />
-    <meta name="author" content="Alex Rivera (DEV.CRAFT)" />
-    <meta name="robots" content="index, follow" />
-    <meta name="theme-color" content="#080B11" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2324C9CF' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='3' width='18' height='18' rx='5'/><circle cx='12' cy='12' r='3' fill='%2324C9CF'/></svg>" />
 
-    <!-- OpenGraph / Facebook / LinkedIn / Telegram Meta Tags -->
+    <title>DEV.CRAFT — Amir Hassen | Full-Stack Developer</title>
+
+    <!-- Primary SEO Meta Tags -->
+    <meta name="title" content="DEV.CRAFT — Amir Hassen | Full-Stack Developer" />
+    <meta name="description" content="Portfolio of Amir Hassen (DEV.CRAFT), a full-stack developer building scalable backend architectures and modern user interfaces with Laravel, Vue.js 3, and MySQL." />
+    <meta name="keywords" content="Amir Hassen, DEV.CRAFT, Full-Stack Developer, Laravel, Vue.js 3, MySQL, Tailwind CSS, Software Engineer, Portfolio" />
+    <meta name="author" content="Amir Hassen" />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#080D14" />
+
+    <!-- OpenGraph -->
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://devcraft.io" />
-    <meta property="og:site_name" content="DEV.CRAFT Portfolio" />
-    <meta property="og:title" content="DEV.CRAFT | Senior Full-Stack Engineer Portfolio" />
-    <meta property="og:description" content="Explore production-grade full-stack solutions, high-throughput Laravel APIs, and interactive Vue.js user interfaces." />
-    <meta property="og:image" content="https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1200&h=630&q=80" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="DEV.CRAFT Engineering Portfolio Preview" />
+    <meta property="og:site_name" content="DEV.CRAFT" />
+    <meta property="og:title" content="DEV.CRAFT — Amir Hassen | Full-Stack Developer" />
+    <meta property="og:description" content="Selected full-stack projects, engineering insights, and scalable web architectures built with Laravel, Vue.js 3, and MySQL." />
     <meta property="og:locale" content="en_US" />
 
-    <!-- Twitter / X Meta Tags -->
+    <!-- Twitter / X -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="DEV.CRAFT | Senior Full-Stack Engineer Portfolio" />
-    <meta name="twitter:description" content="Crafting robust Laravel backend microservices and dynamic Vue 3 applications." />
-    <meta name="twitter:image" content="https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1200&h=630&q=80" />
-    <meta name="twitter:creator" content="@developer" />
+    <meta name="twitter:title" content="DEV.CRAFT — Amir Hassen | Full-Stack Developer" />
+    <meta name="twitter:description" content="Building robust backend architectures and modern user interfaces using Laravel, Vue.js, and MySQL." />
 
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Prevent Theme FOUC -->
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem("theme");
+          if (saved === "light") {
+            document.documentElement.classList.remove("dark");
+            document.documentElement.classList.add("light");
+            var m = document.querySelector('meta[name="theme-color"]');
+            if (m) m.setAttribute('content', '#F8FAFC');
+          } else {
+            document.documentElement.classList.add("dark");
+            document.documentElement.classList.remove("light");
+          }
+        } catch (e) {}
+      })();
+    </script>
+
+    <!-- Typography: Manrope (headings), Inter (body/UI), JetBrains Mono (code/metadata) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
   </head>
-  <body class="bg-[#080B11] text-slate-100 antialiased selection:bg-cyan-500 selection:text-black overflow-x-hidden min-h-screen">
+  <body class="bg-[#F8FAFC] dark:bg-[#080D14] text-[#0B1220] dark:text-[#F4F7FA] antialiased selection:bg-[#24C9CF]/25 selection:text-[#0B1220] dark:selection:text-[#F4F7FA] overflow-x-hidden min-h-screen">
     <div id="app"></div>
     <script type="module" src="/src/main.js"></script>
   </body>

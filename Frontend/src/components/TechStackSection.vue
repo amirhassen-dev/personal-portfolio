@@ -1,122 +1,145 @@
 <template>
-  <section id="skills" class="py-20 relative z-10">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      
-      <!-- Section Header -->
-      <div class="text-center mb-12">
-        <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-cyan-950/40 border border-cyan-500/30 text-cyan-400 font-mono text-xs uppercase tracking-wider mb-3">
-          <span>CAPABILITIES</span>
+  <section id="skills" class="dc-section dc-section-alt">
+    <div class="dc-container">
+      <!-- Header -->
+      <div v-reveal class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+        <div class="max-w-xl">
+          <span class="dc-eyebrow mb-3">{{ t('skills_badge', 'CAPABILITIES') }}</span>
+          <h2 class="dc-heading mb-3">{{ t('skills_title', 'Tech Stack & Expertise') }}</h2>
+          <p class="dc-subheading">
+            {{ t('skills_subtitle', 'Core languages, frameworks, databases, and tools used to build and ship reliable software.') }}
+          </p>
         </div>
-        <h2 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
-          Tech Stack & Expertise
-        </h2>
-        <p class="text-slate-400 text-sm sm:text-base mt-2 max-w-xl mx-auto">
-          Modern languages, frameworks, and database architectures utilized in production.
-        </p>
 
-        <!-- Category Filter Tabs -->
-        <div class="flex flex-wrap items-center justify-center gap-2 mt-6">
+        <!-- Category Filters -->
+        <div class="flex flex-wrap items-center gap-2" role="tablist" aria-label="Filter technologies by category">
           <button
             v-for="cat in categories"
             :key="cat.id"
             type="button"
+            role="tab"
+            :aria-selected="activeCategory === cat.id"
             @click="activeCategory = cat.id"
-            class="px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all duration-200 capitalize cursor-pointer"
-            :class="activeCategory === cat.id ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/50 shadow-glow-cyan/40 scale-105' : 'bg-white/[0.03] text-slate-400 border border-white/5 hover:text-white hover:bg-white/[0.06]'"
+            class="dc-filter-pill"
+            :class="{ 'dc-filter-pill-active': activeCategory === cat.id }"
           >
             {{ cat.name }}
           </button>
         </div>
       </div>
 
-      <!-- Skills Cards Grid -->
-      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 gap-4 sm:gap-6">
-        <div
-          v-for="skill in filteredSkills"
-          :key="skill.id || skill.name"
-          class="glass-card rounded-2xl p-5 sm:p-6 flex flex-col items-center justify-center text-center group cursor-pointer relative overflow-hidden border border-white/10 hover:border-cyan-500/40 transition-all duration-300"
-        >
-          <!-- Corner Ambient Glow -->
-          <div class="absolute -top-10 -right-10 w-24 h-24 bg-cyan-500/10 rounded-full blur-xl group-hover:bg-cyan-500/25 transition-all"></div>
-
-          <!-- Tech Icon -->
-          <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-white/[0.04] border border-white/10 flex items-center justify-center mb-3.5 transition-transform duration-300 group-hover:scale-110 group-hover:border-cyan-400/50 shadow-sm text-cyan-400">
-            <TechIcons :name="skill.name" custom-class="w-6 h-6 sm:w-7 sm:h-7" />
-          </div>
-
-          <!-- Skill Name -->
-          <h3 class="text-sm sm:text-base font-bold text-white tracking-wide group-hover:text-cyan-300 transition-colors">
-            {{ skill.name }}
-          </h3>
-
-          <!-- Category Badge -->
-          <span class="text-[10px] sm:text-[11px] font-mono text-slate-400 uppercase tracking-wider mt-1">
-            {{ skill.category }}
-          </span>
-
-          <!-- Proficiency Progress Bar -->
-          <div class="w-full bg-slate-800/80 rounded-full h-1.5 mt-4 overflow-hidden">
-            <div
-              class="h-full rounded-full transition-all duration-700 bg-gradient-to-r from-cyan-500 to-emerald-400 group-hover:shadow-[0_0_8px_rgba(6,182,212,0.8)]"
-              :style="{ width: `${skill.proficiency_percentage || 85}%` }"
-            ></div>
-          </div>
-          <span class="text-[10px] font-mono text-slate-500 mt-1.5 self-end">
-            {{ skill.proficiency_percentage || 85 }}%
-          </span>
-
+      <!-- Smooth Category Switch Transition -->
+      <Transition name="dc-fade-switch" mode="out-in">
+        <!-- Empty State -->
+        <div v-if="skills.length === 0" key="skills-empty" class="dc-card p-10 text-center max-w-md mx-auto">
+          <p class="text-sm text-slate-600 dark:text-[#A1ACBA]">
+            No technologies added yet.
+          </p>
         </div>
-      </div>
 
+        <!-- Grouped Category Panels View -->
+        <div v-else-if="activeCategory === 'all'" key="skills-grouped" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div
+            v-for="(group, idx) in groupedSkills"
+            :key="group.id"
+            v-reveal="idx * 55"
+            class="dc-card p-6"
+          >
+            <div class="flex items-center gap-3 mb-5">
+              <div class="w-9 h-9 rounded-lg bg-[#24C9CF]/10 border border-[#24C9CF]/25 text-[#0E9AA7] dark:text-[#24C9CF] flex items-center justify-center">
+                <svg v-if="group.id === 'backend'" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="2" y="3" width="20" height="7" rx="2" />
+                  <rect x="2" y="14" width="20" height="7" rx="2" />
+                  <line x1="6" y1="6.5" x2="6.01" y2="6.5" />
+                  <line x1="6" y1="17.5" x2="6.01" y2="17.5" />
+                </svg>
+                <svg v-else-if="group.id === 'frontend'" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="16 18 22 12 16 6" />
+                  <polyline points="8 6 2 12 8 18" />
+                </svg>
+                <svg v-else-if="group.id === 'database'" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <ellipse cx="12" cy="5" rx="9" ry="3" />
+                  <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3" />
+                  <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" />
+                </svg>
+                <svg v-else class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+                </svg>
+              </div>
+              <div>
+                <h3 class="font-display text-base font-bold text-[#0B1220] dark:text-[#F4F7FA]">
+                  {{ group.label }}
+                </h3>
+                <p class="font-mono text-[11px] text-slate-500 dark:text-[#728091]">
+                  {{ group.items.length }} {{ group.items.length === 1 ? 'technology' : 'technologies' }}
+                </p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <TechnologyCard
+                v-for="(skill, skillIdx) in group.items"
+                :key="skill.id || skill.name"
+                v-reveal.fade="skillIdx * 35"
+                :skill="skill"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Filtered Flat Grid -->
+        <div v-else :key="activeCategory" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
+          <TechnologyCard
+            v-for="skill in filteredSkills"
+            :key="skill.id || skill.name"
+            :skill="skill"
+          />
+        </div>
+      </Transition>
     </div>
   </section>
 </template>
 
 <script setup>
 import { ref, computed } from 'vue'
-import TechIcons from './TechIcons.vue'
+import TechnologyCard from './TechnologyCard.vue'
+import { useI18n } from '../composables/useI18n'
 
 const props = defineProps({
   skills: {
     type: Array,
     default: () => [],
-  }
+  },
 })
 
+const { t } = useI18n()
 const activeCategory = ref('all')
 
-const categories = [
-  { id: 'all', name: 'All Technologies' },
-  { id: 'backend', name: 'Backend' },
-  { id: 'frontend', name: 'Frontend' },
-  { id: 'database', name: 'Database' },
-  { id: 'tools', name: 'DevOps & Tools' },
-]
-
-// Fallback skills if backend is loading or empty
-const defaultSkills = [
-  { id: 1, name: 'Laravel', category: 'backend', proficiency_percentage: 95 },
-  { id: 2, name: 'Node.js', category: 'backend', proficiency_percentage: 90 },
-  { id: 3, name: 'PHP', category: 'backend', proficiency_percentage: 95 },
-  { id: 4, name: 'Vue.js', category: 'frontend', proficiency_percentage: 92 },
-  { id: 5, name: 'React', category: 'frontend', proficiency_percentage: 88 },
-  { id: 6, name: 'Next.js', category: 'frontend', proficiency_percentage: 85 },
-  { id: 7, name: 'TypeScript', category: 'frontend', proficiency_percentage: 89 },
-  { id: 8, name: 'Tailwind CSS', category: 'frontend', proficiency_percentage: 96 },
-  { id: 9, name: 'MySQL', category: 'database', proficiency_percentage: 94 },
-  { id: 10, name: 'PostgreSQL', category: 'database', proficiency_percentage: 88 },
-  { id: 11, name: 'Redis', category: 'database', proficiency_percentage: 90 },
-  { id: 12, name: 'Docker', category: 'tools', proficiency_percentage: 88 },
-]
-
-const displaySkills = computed(() => {
-  return (props.skills && props.skills.length > 0) ? props.skills : defaultSkills
-})
+const categories = computed(() => [
+  { id: 'all', name: t('skills_all', 'All') },
+  { id: 'backend', name: t('skills_backend', 'Backend') },
+  { id: 'frontend', name: t('skills_frontend', 'Frontend') },
+  { id: 'database', name: t('skills_database', 'Database') },
+  { id: 'tools', name: t('skills_tools', 'DevOps & Tools') },
+])
 
 const filteredSkills = computed(() => {
-  if (activeCategory.value === 'all') {
-    return displaySkills.value
-  }
-  return displaySkills.value.filter(s => s.category?.toLowerCase() === activeCategory.value.toLowerCase())
+  if (activeCategory.value === 'all') return props.skills
+  return props.skills.filter((s) => s.category?.toLowerCase() === activeCategory.value)
+})
+
+const groupedSkills = computed(() => {
+  const defs = [
+    { id: 'backend', label: t('skills_backend', 'Backend') },
+    { id: 'frontend', label: t('skills_frontend', 'Frontend') },
+    { id: 'database', label: t('skills_database', 'Database') },
+    { id: 'tools', label: t('skills_tools', 'DevOps & Tools') },
+  ]
+  return defs
+    .map((d) => ({
+      ...d,
+      items: props.skills.filter((s) => s.category?.toLowerCase() === d.id),
+    }))
+    .filter((g) => g.items.length > 0)
 })
 </script>

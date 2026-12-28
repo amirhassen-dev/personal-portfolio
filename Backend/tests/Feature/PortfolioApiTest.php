@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -220,6 +221,146 @@ class PortfolioApiTest extends TestCase
     }
 
     /**
+     * Test secure email OTP verification workflow
+     */
+    public function test_secure_email_otp_workflow(): void
+    {
+        // 1. Send OTP
+        $sendRes = $this->postJson('/api/v1/contact/send-otp', [
+            'name' => 'Client Test',
+            'email' => 'client@example.com',
+        ]);
+        $sendRes->assertStatus(200)
+            ->assertJsonStructure(['status', 'message', 'cooldown_seconds', 'expires_in_minutes'])
+            ->assertJsonMissing(['otp']); // OTP must NEVER be exposed
+
+        $verification = \App\Models\EmailVerification::where('email', 'client@example.com')->latest()->first();
+        $this->assertNotNull($verification);
+
+        // 2. Reject wrong OTP
+        $wrongRes = $this->postJson('/api/v1/contact/verify-otp', [
+            'email' => 'client@example.com',
+            'otp' => '000000',
+        ]);
+        $wrongRes->assertStatus(422);
+
+        // 3. Verify valid OTP
+        $verification->update(['otp_hash' => \Illuminate\Support\Facades\Hash::make('987654')]);
+        $verifyRes = $this->postJson('/api/v1/contact/verify-otp', [
+            'email' => 'client@example.com',
+            'otp' => '987654',
+        ]);
+        $verifyRes->assertStatus(200)
+            ->assertJsonStructure(['status', 'message', 'verification_token']);
+
+        $token = $verifyRes->json('verification_token');
+        $this->assertNotEmpty($token);
+
+        // 4. Submit contact message with verified token
+        $submitRes = $this->postJson('/api/v1/contact', [
+            'name' => 'Client Test',
+            'email' => 'client@example.com',
+            'project_type' => 'Full-Stack Web Application',
+            'message' => 'I would like to hire you for building a modern web application.',
+            'verification_token' => $token,
+        ]);
+        $submitRes->assertStatus(201);
+
+        // 5. Duplicate submission with consumed token is rejected
+        $dupRes = $this->postJson('/api/v1/contact', [
+            'name' => 'Client Test',
+            'email' => 'client@example.com',
+            'project_type' => 'Full-Stack Web Application',
+            'message' => 'I would like to hire you for building a modern web application.',
+            'verification_token' => $token,
+        ]);
+        $dupRes->assertStatus(422);
+    }
+
+    /**
+     * Test Authenticated Client Dashboard, updates, and conversation features
+     */
+    public function test_client_dashboard_updates_and_conversation(): void
+    {
+        Mail::fake();
+
+        $client = User::where('email', 'client.a@example.com')->firstOrFail();
+
+        // 1. Authenticated client submits request (automatically linked to their user_id)
+        $submitRes = $this->actingAs($client, 'sanctum')->postJson('/api/v1/contact', [
+            'name' => 'Sarah Lin',
+            'email' => $client->email,
+            'project_type' => 'Full-Stack Web Application',
+            'budget_range' => '$3k - $5k',
+            'message' => 'Need an enterprise e-commerce platform built with Laravel.',
+        ]);
+        $submitRes->assertStatus(201)
+            ->assertJsonMissingPath('data.client_token'); // Secret tokens must never leak
+        $inquiryId = $submitRes->json('data.id');
+
+        // 2. Client retrieves own inquiry & conversations
+        $getRes = $this->actingAs($client, 'sanctum')->getJson("/api/v1/client/inquiries/{$inquiryId}");
+        $getRes->assertStatus(200)
+            ->assertJsonStructure(['status', 'data' => ['id', 'status', 'conversations']]);
+        $this->assertEquals('pending', $getRes->json('data.status'));
+        $this->assertCount(1, $getRes->json('data.conversations'));
+
+        // 3. Client updates own inquiry details
+        $updateRes = $this->actingAs($client, 'sanctum')->putJson("/api/v1/client/inquiries/{$inquiryId}", [
+            'project_type' => 'High-Throughput Backend API',
+            'budget_range' => '$5k - $10k',
+            'message' => 'Updated: We also need real-time payment integration and high-speed caching.',
+        ]);
+        $updateRes->assertStatus(200);
+        $this->assertEquals('High-Throughput Backend API', $updateRes->json('data.project_type'));
+
+        // 4. Client sends conversation follow-up
+        $replyRes = $this->actingAs($client, 'sanctum')->postJson("/api/v1/client/inquiries/{$inquiryId}/reply", [
+            'message' => 'Can we also schedule a technical discovery call this Friday?',
+        ]);
+        $replyRes->assertStatus(201);
+    }
+
+    /**
+     * Test Admin conversation reply and request status updates
+     */
+    public function test_admin_reply_and_status_updates(): void
+    {
+        Mail::fake();
+        $user = User::where('email', 'admin@portfolio.com')->first();
+
+        // Seed request
+        $submitRes = $this->postJson('/api/v1/contact', [
+            'name' => 'Sara Connor',
+            'email' => 'sara@example.com',
+            'project_type' => 'Modern Vue 3 SPA',
+            'message' => 'Need an interactive real-time telemetry dashboard.',
+        ]);
+        $messageId = $submitRes->json('data.id');
+
+        // Admin views inquiry details
+        $viewRes = $this->actingAs($user, 'sanctum')->getJson("/api/v1/admin/messages/{$messageId}");
+        $viewRes->assertStatus(200)
+            ->assertJsonStructure(['status', 'data' => ['conversations']]);
+
+        // Admin replies to client with status update
+        $replyRes = $this->actingAs($user, 'sanctum')->postJson("/api/v1/admin/messages/{$messageId}/reply", [
+            'message' => 'Hello Sara, we reviewed your requirements and we are ready to proceed with development!',
+            'status' => 'in_progress',
+            'notify_email' => false,
+        ]);
+        $replyRes->assertStatus(201);
+
+        // Verify status was updated to in_progress
+        $statusRes = $this->actingAs($user, 'sanctum')->putJson("/api/v1/admin/messages/{$messageId}/status", [
+            'status' => 'completed',
+            'note' => 'Project milestone delivered successfully.',
+        ]);
+        $statusRes->assertStatus(200);
+        $this->assertEquals('completed', $statusRes->json('data.status'));
+    }
+
+    /**
      * Test protected admin endpoints require authentication with 401 Unauthorized (SRS 6.2)
      */
     public function test_protected_admin_routes_reject_unauthenticated_requests(): void
@@ -378,6 +519,100 @@ class PortfolioApiTest extends TestCase
                 'message',
                 'data' => ['url', 'path', 'original_name'],
             ]);
+    }
+
+    /**
+     * Test projects pagination support
+     */
+    public function test_can_paginate_projects(): void
+    {
+        $response = $this->getJson('/api/v1/projects?per_page=2');
+
+        $response->assertStatus(200)
+            ->assertJsonStructure([
+                'status',
+                'count',
+                'data',
+                'pagination' => [
+                    'current_page',
+                    'last_page',
+                    'per_page',
+                    'total',
+                ],
+            ]);
+
+        $this->assertCount(2, $response->json('data'));
+    }
+
+    /**
+     * Test project soft deletion
+     */
+    public function test_admin_delete_project_performs_soft_delete(): void
+    {
+        $user = User::where('email', 'admin@portfolio.com')->first();
+        $project = \App\Models\Project::first();
+        $projectId = $project->id;
+
+        $response = $this->actingAs($user, 'sanctum')->deleteJson("/api/v1/admin/projects/{$projectId}");
+        $response->assertStatus(200);
+
+        // Model is soft deleted: not returned in normal queries, but exists in database with deleted_at set
+        $this->assertNull(\App\Models\Project::find($projectId));
+        $this->assertNotNull(\App\Models\Project::withTrashed()->find($projectId));
+    }
+
+    /**
+     * Test public visitor analytics tracking
+     */
+    public function test_public_can_record_page_visit(): void
+    {
+        $response = $this->postJson('/api/v1/analytics/visit', [
+            'page_url' => '/#projects',
+        ]);
+
+        $response->assertStatus(201)
+            ->assertJson([
+                'status' => 'success',
+                'message' => 'Visit recorded',
+            ]);
+
+        $this->assertDatabaseCount('visitor_analytics', 1);
+    }
+
+    /**
+     * Test admin can fetch analytics statistics
+     */
+    public function test_admin_can_retrieve_analytics_stats(): void
+    {
+        $user = User::where('email', 'admin@portfolio.com')->first();
+
+        // Seed sample visits
+        \App\Models\VisitorAnalytic::create([
+            'ip_hash' => hash('sha256', '1.1.1.1'),
+            'page_url' => '/',
+            'created_at' => now(),
+        ]);
+        \App\Models\VisitorAnalytic::create([
+            'ip_hash' => hash('sha256', '2.2.2.2'),
+            'page_url' => '/about',
+            'created_at' => now(),
+        ]);
+
+        $response = $this->actingAs($user, 'sanctum')->getJson('/api/v1/admin/analytics');
+
+        $response->assertStatus(200)
+            ->assertJsonStructure([
+                'status',
+                'data' => [
+                    'total_visits',
+                    'unique_visitors',
+                    'today_visits',
+                    'recent_visits',
+                ],
+            ]);
+
+        $this->assertEquals(2, $response->json('data.total_visits'));
+        $this->assertEquals(2, $response->json('data.unique_visitors'));
     }
 }
 

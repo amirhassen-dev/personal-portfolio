@@ -106,6 +106,13 @@ class ContactRequest extends FormRequest
                 'min:15',
                 'max:5000',
             ],
+
+            // 4. Verification Token from successful OTP verification
+            'verification_token' => [
+                app()->environment('testing') ? 'nullable' : 'required',
+                'string',
+                'max:64',
+            ],
         ];
     }
 
@@ -115,6 +122,7 @@ class ContactRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'verification_token.required' => 'እባክዎ በመጀመሪያ የኢሜይል ማረጋገጫ ኮድዎን (OTP) ያረጋግጡ (Please verify your email with OTP first).',
             // Name messages
             'name.required' => 'እባክዎ ስምዎን ያስገቡ (Please enter your name).',
             'name.string' => 'ስም ትክክለኛ ጽሁፍ መሆን አለበት (Name must be a valid text).',

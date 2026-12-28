@@ -17,7 +17,7 @@ class FileUploadRequest extends FormRequest
             'file' => [
                 'required',
                 'file',
-                'mimes:jpeg,png,jpg,webp,gif,svg,pdf',
+                'mimes:jpeg,png,jpg,webp,gif,pdf',
                 'max:10240', // 10MB
             ],
             'folder' => ['nullable', 'string', 'in:thumbnails,avatars,cv,general'],
@@ -29,7 +29,7 @@ class FileUploadRequest extends FormRequest
         return [
             'file.required' => 'እባክዎ የሚጫን ፋይል ይምረጡ (Please select a file to upload).',
             'file.file' => 'የተመረጠው መረጃ ትክክለኛ ፋይል አይደለም (Uploaded item must be a valid file).',
-            'file.mimes' => 'የተፈቀዱ የፋይል አይነቶች jpeg, png, jpg, webp, gif, svg ወይም pdf ብቻ ናቸው (Allowed formats: jpeg, png, jpg, webp, gif, svg, pdf).',
+            'file.mimes' => 'የተፈቀዱ የፋይል አይነቶች jpeg, png, jpg, webp, gif ወይም pdf ብቻ ናቸው (Allowed formats: jpeg, png, jpg, webp, gif, pdf).',
             'file.max' => 'የፋይሉ መጠን ከ10MB መብለጥ የለበትም (Maximum file size is 10MB).',
         ];
     }
