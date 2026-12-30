@@ -1,13 +1,13 @@
 <template>
-  <section id="skills" class="dc-section dc-section-alt">
+  <section id="skills" class="dc-section dc-section-alt scroll-mt-20">
     <div class="dc-container">
       <!-- Header -->
       <div v-reveal class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
         <div class="max-w-xl">
-          <span class="dc-eyebrow mb-3">{{ t('skills_badge', 'CAPABILITIES') }}</span>
-          <h2 class="dc-heading mb-3">{{ t('skills_title', 'Tech Stack & Expertise') }}</h2>
+          <span class="dc-eyebrow mb-3">{{ t('skills_badge', 'TECHNICAL SKILLS') }}</span>
+          <h2 class="dc-heading mb-3">{{ t('skills_title', 'Technical Skills & Stack') }}</h2>
           <p class="dc-subheading">
-            {{ t('skills_subtitle', 'Core languages, frameworks, databases, and tools used to build and ship reliable software.') }}
+            {{ t('skills_subtitle', 'Production technologies and workflows across backend APIs, frontend & mobile apps, databases, AI/ML, and deployment.') }}
           </p>
         </div>
 
@@ -37,16 +37,16 @@
           </p>
         </div>
 
-        <!-- Grouped Category Panels View -->
+        <!-- Categorized Skill Cards (No Fake Percentage Bars) -->
         <div v-else-if="activeCategory === 'all'" key="skills-grouped" class="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div
             v-for="(group, idx) in groupedSkills"
             :key="group.id"
             v-reveal="idx * 55"
-            class="dc-card p-6"
+            class="dc-card p-6 flex flex-col"
           >
             <div class="flex items-center gap-3 mb-5">
-              <div class="w-9 h-9 rounded-lg bg-[#24C9CF]/10 border border-[#24C9CF]/25 text-[#0E9AA7] dark:text-[#24C9CF] flex items-center justify-center">
+              <div class="w-10 h-10 rounded-xl bg-[#24C9CF]/10 border border-[#24C9CF]/25 text-[#0E9AA7] dark:text-[#24C9CF] flex items-center justify-center shrink-0">
                 <svg v-if="group.id === 'backend'" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <rect x="2" y="3" width="20" height="7" rx="2" />
                   <rect x="2" y="14" width="20" height="7" rx="2" />
@@ -71,29 +71,31 @@
                   {{ group.label }}
                 </h3>
                 <p class="font-mono text-[11px] text-slate-500 dark:text-[#728091]">
-                  {{ group.items.length }} {{ group.items.length === 1 ? 'technology' : 'technologies' }}
+                  {{ group.items.length }} {{ group.items.length === 1 ? 'skill' : 'skills' }}
                 </p>
               </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="flex flex-wrap gap-2">
               <TechnologyCard
                 v-for="(skill, skillIdx) in group.items"
                 :key="skill.id || skill.name"
-                v-reveal.fade="skillIdx * 35"
+                v-reveal.fade="skillIdx * 25"
                 :skill="skill"
               />
             </div>
           </div>
         </div>
 
-        <!-- Filtered Flat Grid -->
-        <div v-else :key="activeCategory" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
-          <TechnologyCard
-            v-for="skill in filteredSkills"
-            :key="skill.id || skill.name"
-            :skill="skill"
-          />
+        <!-- Filtered Flat Badges -->
+        <div v-else :key="activeCategory" class="dc-card p-6 sm:p-8">
+          <div class="flex flex-wrap gap-2.5">
+            <TechnologyCard
+              v-for="skill in filteredSkills"
+              :key="skill.id || skill.name"
+              :skill="skill"
+            />
+          </div>
         </div>
       </Transition>
     </div>
@@ -117,10 +119,10 @@ const activeCategory = ref('all')
 
 const categories = computed(() => [
   { id: 'all', name: t('skills_all', 'All') },
-  { id: 'backend', name: t('skills_backend', 'Backend') },
-  { id: 'frontend', name: t('skills_frontend', 'Frontend') },
-  { id: 'database', name: t('skills_database', 'Database') },
-  { id: 'tools', name: t('skills_tools', 'DevOps & Tools') },
+  { id: 'backend', name: t('skills_backend', 'Backend & APIs') },
+  { id: 'frontend', name: t('skills_frontend', 'Frontend & Mobile') },
+  { id: 'database', name: t('skills_database', 'Databases & AI/ML') },
+  { id: 'tools', name: t('skills_tools', 'DevOps & Workflow') },
 ])
 
 const filteredSkills = computed(() => {
@@ -130,10 +132,10 @@ const filteredSkills = computed(() => {
 
 const groupedSkills = computed(() => {
   const defs = [
-    { id: 'backend', label: t('skills_backend', 'Backend') },
-    { id: 'frontend', label: t('skills_frontend', 'Frontend') },
-    { id: 'database', label: t('skills_database', 'Database') },
-    { id: 'tools', label: t('skills_tools', 'DevOps & Tools') },
+    { id: 'backend', label: t('skills_backend', 'Backend & APIs') },
+    { id: 'frontend', label: t('skills_frontend', 'Frontend & Mobile') },
+    { id: 'database', label: t('skills_database', 'Databases & AI/ML') },
+    { id: 'tools', label: t('skills_tools', 'DevOps & Workflow') },
   ]
   return defs
     .map((d) => ({

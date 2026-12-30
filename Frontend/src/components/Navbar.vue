@@ -20,7 +20,7 @@
             <span class="w-2.5 h-2.5 rounded-full bg-[#24C9CF]"></span>
           </div>
           <span class="font-display text-[15px] sm:text-base font-bold tracking-[0.12em] text-[#0B1220] dark:text-[#F4F7FA] transition-colors">
-            {{ brandName || 'DEV.CRAFT' }}
+            {{ brandName || 'AMIR.DEV' }}
           </span>
         </a>
 
@@ -278,7 +278,7 @@ const { user, isAuthenticated, isAdmin } = useAuth()
 const props = defineProps({
   brandName: {
     type: String,
-    default: 'DEV.CRAFT',
+    default: 'AMIR.DEV',
   },
   currentPage: {
     type: String,
@@ -308,28 +308,28 @@ const userInitial = computed(() => {
 
 const navLinks = computed(() => [
   { name: t('nav_home', 'Home'), id: 'home', type: 'page', page: 'home' },
-  { name: t('nav_about', 'About'), id: 'about', type: 'page', page: 'about' },
   { name: t('nav_projects', 'Projects'), id: 'projects', type: 'section', target: 'projects' },
-  { name: t('nav_skills', 'Stack'), id: 'skills', type: 'section', target: 'skills' },
+  { name: t('nav_skills', 'Skills'), id: 'skills', type: 'section', target: 'skills' },
   { name: t('nav_articles', 'Articles'), id: 'articles', type: 'section', target: 'articles' },
   { name: t('nav_testimonials', 'Testimonials'), id: 'testimonials', type: 'section', target: 'testimonials' },
+  { name: t('nav_about', 'About'), id: 'about', type: 'section', target: 'about' },
   { name: t('nav_contact', 'Contact'), id: 'contact', type: 'section', target: 'contact' },
 ])
 
 const isLinkActive = (item) => {
   if (item.type === 'page') {
-    if (item.page === 'about') {
-      return props.currentPage === 'about'
-    }
     if (item.page === 'home') {
       return props.currentPage === 'home' && (!props.activeSection || props.activeSection === 'hero')
     }
   } else if (item.type === 'section') {
     if (props.currentPage === 'home') {
+      if (item.target === 'about') {
+        return props.activeSection === 'about' || props.activeSection === 'experience'
+      }
       return props.activeSection === item.target
     }
-    if (props.currentPage === 'about' && item.target === 'experience') {
-      return props.activeSection === 'experience'
+    if (props.currentPage === 'about' && (item.target === 'about' || item.target === 'experience')) {
+      return true
     }
   }
   return false

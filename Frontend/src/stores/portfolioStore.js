@@ -1,32 +1,18 @@
 import { reactive, computed, toRefs } from 'vue'
 import { api } from '../services/api'
-
-const defaultProfile = {
-  brand_name: 'DEV.CRAFT',
-  developer_name: 'Amir Hassen',
-  status_badge: 'Available for opportunities',
-  tagline: 'FULL-STACK DEVELOPER',
-  hero_title: 'Building Digital Experiences That Matter',
-  hero_subtitle: "I'm a passionate full-stack developer who builds robust backend architectures and modern user interfaces using Laravel, Vue.js, and MySQL. I turn ideas into reliable, scalable digital experiences.",
-  about_heading: 'About Me',
-  about_lead: 'Bridging reliable backend architecture with clean, modern user interfaces.',
-  about_bio: '',
-  avatar_url: '',
-  cv_url: '/api/v1/download-cv',
-  email: '',
-  github_url: '',
-  linkedin_url: '',
-  telegram_url: '',
-  twitter_url: '',
-  stats: [],
-}
+import {
+  defaultProfile,
+  defaultProjects,
+  defaultSkills,
+  defaultExperiences,
+} from '../data/fallbackData'
 
 // Reactive Singleton Store State
 const state = reactive({
   profile: { ...defaultProfile },
-  projects: [],
-  skills: [],
-  experiences: [],
+  projects: [...defaultProjects],
+  skills: [...defaultSkills],
+  experiences: [...defaultExperiences],
   loading: true,
   selectedProject: null,
   isAdminModalOpen: false,
@@ -86,8 +72,8 @@ const fetchPortfolioData = async () => {
       if (Array.isArray(data.experiences) && data.experiences.length > 0) {
         state.experiences = data.experiences
       }
-      if (state.profile.developer_name && state.profile.brand_name) {
-        document.title = `${state.profile.brand_name} | ${state.profile.developer_name}`
+      if (state.profile.developer_name) {
+        document.title = `${state.profile.developer_name} — Full-Stack Software Engineer | Portfolio`
       }
     }
 

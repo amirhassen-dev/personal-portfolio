@@ -9,13 +9,14 @@ class CvGeneratorService
      */
     public static function generatePdf(array $data): string
     {
-        $name = self::cleanText($data['name'] ?? 'Senior Full-Stack Developer');
-        $tagline = self::cleanText($data['tagline'] ?? 'FULL-STACK DEVELOPER // SPECIALIST');
-        $email = self::cleanText($data['email'] ?? 'developer@portfolio.com');
-        $github = self::cleanText($data['github'] ?? 'github.com/developer');
-        $linkedin = self::cleanText($data['linkedin'] ?? 'linkedin.com/in/developer');
-        $bio = self::cleanText($data['bio'] ?? 'Experienced Full-Stack Developer specializing in high-concurrency Laravel APIs, resilient MySQL database architectures, and reactive Vue 3 user interfaces.');
-        $skills = $data['skills'] ?? ['Laravel', 'Vue.js', 'MySQL', 'Tailwind CSS', 'Docker', 'Redis', 'PHP', 'JavaScript'];
+        $name = self::cleanText($data['name'] ?? 'Amir Hassen Yimer');
+        $tagline = self::cleanText($data['tagline'] ?? 'Full-Stack Software Engineer | 4th-Year Software Engineering Student');
+        $email = self::cleanText($data['email'] ?? 'amirhassen2025@gmail.com');
+        $github = self::cleanText($data['github'] ?? 'github.com/amirhassen-dev');
+        $linkedin = self::cleanText($data['linkedin'] ?? 'linkedin.com/in/amir-hassen-yimer-2bb470369');
+        $location = self::cleanText($data['location'] ?? 'Dessie, Ethiopia');
+        $bio = self::cleanText($data['bio'] ?? 'I am a 4th-year Software Engineering student at Wollo University with over 1 year of hands-on experience designing, building, and deploying full-stack software with Laravel, Vue, React, FastAPI, and Flutter.');
+        $skills = $data['skills'] ?? ['Laravel 11', 'PHP', 'Python', 'FastAPI', 'Vue 3', 'React 18', 'Flutter', 'MySQL', 'Docker'];
         $experiences = $data['experiences'] ?? [];
         $education = $data['education'] ?? [];
 
@@ -48,9 +49,9 @@ class CvGeneratorService
 
         // Contact Info Line
         $y -= 15.0;
-        $contactStr = sprintf("Email: %s   |   GitHub: %s   |   LinkedIn: %s", $email, $github, $linkedin);
+        $contactStr = sprintf("%s  |  %s  |  %s  |  %s", $location, $email, $github, $linkedin);
         $stream .= "0.35 0.40 0.50 rg\n"; // Slate grey
-        $stream .= "BT /F2 8.5 Tf\n";
+        $stream .= "BT /F2 7.5 Tf\n";
         $stream .= sprintf("%.2f %.2f Td (%s) Tj\n", $left, $y, self::escapePdf($contactStr));
         $stream .= "ET\n";
 
@@ -115,16 +116,20 @@ class CvGeneratorService
                 $y -= 12.0;
 
                 if (!empty($desc)) {
-                    $descLines = self::wrapText($desc, 98);
-                    $stream .= "0.28 0.32 0.40 rg\n";
-                    $stream .= "BT /F2 8.5 Tf 11.5 TL\n";
-                    $stream .= sprintf("%.2f %.2f Td\n", $left + 8.0, $y);
-                    foreach ($descLines as $lIdx => $dLine) {
-                        $bullet = ($lIdx === 0) ? "- " : "  ";
-                        $stream .= sprintf("(%s%s) %s\n", $bullet, self::escapePdf($dLine), $lIdx === 0 ? "Tj" : "'");
+                    $paragraphs = array_filter(array_map('trim', explode("\n", $desc)));
+                    foreach ($paragraphs as $para) {
+                        $descLines = self::wrapText(ltrim($para, "-* "), 96);
+                        $stream .= "0.28 0.32 0.40 rg\n";
+                        $stream .= "BT /F2 8.5 Tf 11.5 TL\n";
+                        $stream .= sprintf("%.2f %.2f Td\n", $left + 8.0, $y);
+                        foreach ($descLines as $lIdx => $dLine) {
+                            $bullet = ($lIdx === 0) ? "- " : "  ";
+                            $stream .= sprintf("(%s%s) %s\n", $bullet, self::escapePdf($dLine), $lIdx === 0 ? "Tj" : "'");
+                        }
+                        $stream .= "ET\n";
+                        $y -= (count($descLines) * 11.5) + 3.0;
                     }
-                    $stream .= "ET\n";
-                    $y -= (count($descLines) * 11.5) + 6.0;
+                    $y -= 3.0;
                 } else {
                     $y -= 6.0;
                 }

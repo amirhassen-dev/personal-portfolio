@@ -139,7 +139,7 @@ class RbacAuthenticationTest extends TestCase
         ])->assertStatus(201);
         $clientId = $clientRes->json('data.id');
 
-        $project = Project::where('slug', 'ecommerce-multi-vendor-engine')->firstOrFail();
+        $project = Project::where('slug', 'helpdesk-pro')->firstOrFail();
 
         // Assign project with viewer permission and no documents
         $this->actingAs($admin, 'sanctum')->postJson("/api/v1/admin/clients/{$clientId}/projects", [
@@ -169,8 +169,8 @@ class RbacAuthenticationTest extends TestCase
         $clientA = User::where('email', 'client.a@example.com')->firstOrFail();
         $clientB = User::where('email', 'client.b@example.com')->firstOrFail();
 
-        $projectA = Project::where('slug', 'saas-analytics-dashboard')->firstOrFail();
-        $projectB = Project::where('slug', 'fintech-core-banking-api')->firstOrFail();
+        $projectA = Project::where('slug', 'marketwise-ai')->firstOrFail();
+        $projectB = Project::where('slug', 'artisanconnect')->firstOrFail();
 
         // Admin uploads a private document to Client B's project
         $file = UploadedFile::fake()->create('secret-contract-b.pdf', 120, 'application/pdf');

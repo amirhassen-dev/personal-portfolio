@@ -7,7 +7,7 @@
     <div v-if="loading" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#F8FAFC] dark:bg-[#080D14]">
       <div class="w-8 h-8 rounded-full border-2 border-[#24C9CF]/25 border-t-[#24C9CF] animate-spin"></div>
       <p class="mt-3 font-mono text-xs text-slate-500 dark:text-[#728091] tracking-wider uppercase">
-        Loading DEV.CRAFT
+        Loading Amir Hassen
       </p>
     </div>
 
@@ -152,6 +152,14 @@ import { api } from './services/api'
 import { useTheme } from './composables/useTheme'
 import { useAuth } from './composables/useAuth'
 import { useToast } from './composables/useToast'
+import {
+  defaultProfile as fallbackProfile,
+  defaultProjects,
+  defaultSkills,
+  defaultExperiences,
+  defaultArticles,
+  defaultTestimonials,
+} from './data/fallbackData'
 
 import Navbar from './components/Navbar.vue'
 import AuthModal from './components/AuthModal.vue'
@@ -172,11 +180,11 @@ import Footer from './components/Footer.vue'
 
 const loading = ref(true)
 const profile = ref({})
-const experiences = ref([])
-const projects = ref([])
-const skills = ref([])
-const articles = ref([])
-const testimonials = ref([])
+const experiences = ref([...defaultExperiences])
+const projects = ref([...defaultProjects])
+const skills = ref([...defaultSkills])
+const articles = ref([...defaultArticles])
+const testimonials = ref([...defaultTestimonials])
 
 const currentPage = ref('home')
 const activeSection = ref('hero')
@@ -262,38 +270,16 @@ const handleGlobalSignOut = async () => {
   toast.info('Your session has been ended safely.', 'Signed Out')
 }
 
-// Minimal authentic identity defaults (backend profile_settings always overrides)
-const defaultProfile = {
-  brand_name: 'DEV.CRAFT',
-  developer_name: 'Amir Hassen',
-  status_badge: 'Available for opportunities',
-  tagline: 'FULL-STACK DEVELOPER',
-  hero_title: 'Building Digital Experiences That Matter',
-  hero_subtitle: "I'm a passionate full-stack developer who builds robust backend architectures and modern user interfaces using Laravel, Vue.js, and MySQL. I turn ideas into reliable, scalable digital experiences.",
-  about_heading: 'About Me',
-  about_lead: 'Bridging reliable backend architecture with clean, modern user interfaces.',
-  about_bio: '',
-  avatar_url: '',
-  cv_url: '/api/v1/download-cv',
-  email: '',
-  github_url: '',
-  linkedin_url: '',
-  telegram_url: '',
-  twitter_url: '',
-  stats: [],
-}
-
 const currentProfile = computed(() => {
-  return { ...defaultProfile, ...profile.value }
+  return { ...fallbackProfile, ...profile.value }
 })
 
 const updatePageMetaTitle = () => {
-  const brand = currentProfile.value.brand_name || 'DEV.CRAFT'
-  const devName = currentProfile.value.developer_name || 'Full-Stack Developer'
+  const devName = currentProfile.value.developer_name || 'Amir Hassen'
   if (currentPage.value === 'about') {
-    document.title = `About & Experience | ${brand} - ${devName}`
+    document.title = `About & Experience | ${devName} — Full-Stack Software Engineer`
   } else {
-    document.title = `${brand} | ${devName}`
+    document.title = `${devName} — Full-Stack Software Engineer | Portfolio`
   }
 }
 
@@ -301,7 +287,7 @@ const openCaseStudy = (proj) => {
   selectedProject.value = proj
   if (proj?.slug) {
     window.location.hash = `#project-${proj.slug}`
-    document.title = `${proj.title} | ${currentProfile.value.brand_name || 'DEV.CRAFT'} Case Study`
+    document.title = `${proj.title} | ${currentProfile.value.developer_name || 'Amir Hassen'} Case Study`
   }
 }
 
@@ -317,7 +303,7 @@ const closeCaseStudy = () => {
 const switchToPage = (pageName) => {
   currentPage.value = pageName
   if (pageName === 'about') {
-    window.location.hash = '#about'
+    window.location.hash = '#/about'
     window.scrollTo({ top: 0, behavior: 'smooth' })
   } else {
     window.location.hash = '#hero'
@@ -330,18 +316,20 @@ const scrollToSection = (sectionId) => {
   if (currentPage.value !== 'home') {
     currentPage.value = 'home'
     nextTick(() => {
-      scrollToElement(sectionId)
+      scrollToElement(sectionId, true)
     })
   } else {
-    scrollToElement(sectionId)
+    scrollToElement(sectionId, true)
   }
 }
 
-const scrollToElement = (id) => {
+const scrollToElement = (id, updateHash = true) => {
   const el = document.getElementById(id)
   if (el) {
     el.scrollIntoView({ behavior: 'smooth' })
-    window.location.hash = `#${id}`
+    if (updateHash && window.location.hash !== `#${id}`) {
+      window.history.pushState(null, '', `#${id}`)
+    }
   } else {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
@@ -352,21 +340,7 @@ const handleNavigation = (item) => {
   if (item.type === 'page') {
     switchToPage(item.page)
   } else if (item.type === 'section') {
-    if (item.target === 'experience') {
-      // Experience timeline is on the About Page
-      if (currentPage.value !== 'about') {
-        currentPage.value = 'about'
-        window.location.hash = '#experience'
-        nextTick(() => {
-          scrollToElement('experience')
-        })
-      } else {
-        scrollToElement('experience')
-      }
-    } else {
-      // Home sections: hero, projects, skills, contact
-      scrollToSection(item.target)
-    }
+    scrollToSection(item.target)
   }
 }
 
@@ -436,26 +410,20 @@ const syncHashWithState = () => {
     const found = projects.value.find((p) => p.slug?.toLowerCase() === slug)
     if (found) {
       selectedProject.value = found
-      document.title = `${found.title} | ${currentProfile.value.brand_name || 'DEV.CRAFT'} Case Study`
+      document.title = `${found.title} | ${currentProfile.value.developer_name || 'Amir Hassen'} Case Study`
       return
     }
   }
 
-  if (hash === '#about' || hash === '#/about') {
+  if (hash === '#/about') {
     currentPage.value = 'about'
     updatePageMetaTitle()
-  } else if (hash === '#experience') {
-    currentPage.value = 'about'
-    updatePageMetaTitle()
-    nextTick(() => {
-      scrollToElement('experience')
-    })
-  } else if (hash === '#projects' || hash === '#skills' || hash === '#articles' || hash === '#testimonials' || hash === '#contact') {
+  } else if (hash === '#about' || hash === '#experience' || hash === '#projects' || hash === '#skills' || hash === '#articles' || hash === '#testimonials' || hash === '#contact') {
     currentPage.value = 'home'
     updatePageMetaTitle()
     nextTick(() => {
       const section = hash.replace('#', '')
-      scrollToElement(section)
+      scrollToElement(section, false)
     })
   } else {
     currentPage.value = 'home'
@@ -478,8 +446,15 @@ const updateActiveSectionOnScroll = () => {
     return
   }
 
+  // Bottom-of-page guard so Contact highlights cleanly even on tall viewports
+  const nearBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 80
+  if (nearBottom && document.getElementById('contact')) {
+    activeSection.value = 'contact'
+    return
+  }
+
   // On Home page, check sections
-  const sections = ['contact', 'about', 'testimonials', 'articles', 'skills', 'projects', 'hero']
+  const sections = ['contact', 'experience', 'about', 'testimonials', 'articles', 'skills', 'projects', 'hero']
   for (const sId of sections) {
     const el = document.getElementById(sId)
     if (el) {
@@ -513,43 +488,38 @@ const loadAllData = async (updatedProfile = null) => {
       if (data.profile) {
         profile.value = data.profile
       }
-      if (Array.isArray(data.experiences)) {
+      if (Array.isArray(data.experiences) && data.experiences.length > 0) {
         experiences.value = data.experiences
       }
 
-      if (profile.value.developer_name && profile.value.brand_name) {
-        document.title = `${profile.value.brand_name} | ${profile.value.developer_name}`
-      }
+      updatePageMetaTitle()
     }
 
     if (projectsRes.status === 'fulfilled' && projectsRes.value.data?.data) {
       const fetchedProjects = projectsRes.value.data.data
-      if (Array.isArray(fetchedProjects)) {
+      if (Array.isArray(fetchedProjects) && fetchedProjects.length > 0) {
         projects.value = fetchedProjects
       }
     }
 
     if (skillsRes.status === 'fulfilled' && skillsRes.value.data?.data) {
       const fetchedSkills = skillsRes.value.data.data
-      if (Array.isArray(fetchedSkills)) {
+      if (Array.isArray(fetchedSkills) && fetchedSkills.length > 0) {
         skills.value = fetchedSkills
       }
     }
 
-    if (articlesRes.status === 'fulfilled' && Array.isArray(articlesRes.value.data?.data)) {
+    if (articlesRes.status === 'fulfilled' && Array.isArray(articlesRes.value.data?.data) && articlesRes.value.data.data.length > 0) {
       articles.value = articlesRes.value.data.data
     }
 
-    if (testimonialsRes.status === 'fulfilled' && Array.isArray(testimonialsRes.value.data?.data)) {
+    if (testimonialsRes.status === 'fulfilled' && Array.isArray(testimonialsRes.value.data?.data) && testimonialsRes.value.data.data.length > 0) {
       testimonials.value = testimonialsRes.value.data.data
     }
   } catch (err) {
     console.warn('Backend API connection warning (running with fallback state):', err)
   } finally {
     loading.value = false
-    nextTick(() => {
-      syncHashWithState()
-    })
   }
 }
 
@@ -579,6 +549,7 @@ onMounted(async () => {
 
   // Hydrate server-verified RBAC session and portfolio data in parallel
   await Promise.all([initAuth(), loadAllData()])
+  await nextTick()
   syncHashWithState()
 
   // Periodic background sync every 20 seconds to guarantee live database consistency

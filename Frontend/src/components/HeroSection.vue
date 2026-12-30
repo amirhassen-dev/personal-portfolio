@@ -1,7 +1,7 @@
 <template>
   <section
     id="hero"
-    class="relative min-h-[600px] lg:min-h-[680px] xl:min-h-[720px] pt-24 sm:pt-28 lg:pt-24 flex items-end overflow-x-clip overflow-y-hidden border-b border-slate-200/70 dark:border-white/[0.05] bg-[#F8FAFC] dark:bg-[#050C0F]"
+    class="relative min-h-[640px] lg:min-h-[700px] xl:min-h-[740px] pt-24 sm:pt-28 lg:pt-24 flex items-end overflow-x-clip overflow-y-hidden border-b border-slate-200/70 dark:border-white/[0.05] bg-[#F8FAFC] dark:bg-[#050C0F]"
   >
     <!-- Atmospheric Dark-to-Teal Backdrop & Clean Geometric Vector Shapes -->
     <div aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden">
@@ -44,88 +44,153 @@
 
     <!-- Foreground Grid -->
     <div class="dc-container relative z-10 w-full">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-6 items-end">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-end">
 
         <!-- LEFT COLUMN -->
-        <div class="lg:col-span-6 pb-8 sm:pb-12 lg:pb-24 pt-6 flex flex-col items-start text-left">
-          <p class="dc-hero-fade font-mono text-xs sm:text-[13px] font-medium uppercase tracking-[0.14em] text-[#0D9488] dark:text-[#36D6B0] mb-4 sm:mb-5">
-            <span class="opacity-80 mr-1.5">//</span>
-            <span>{{ isAmharic ? t('hero_tagline', 'FULL-STACK DEVELOPER') : 'FULL-STACK DEVELOPER' }}</span>
-          </p>
+        <div class="lg:col-span-7 pb-8 sm:pb-12 lg:pb-20 pt-6 flex flex-col items-start text-left">
+          <!-- Experience Badge -->
+          <div class="dc-hero-fade inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#36D6B0]/10 border border-[#0D9488]/30 dark:border-[#36D6B0]/35 text-[#0D9488] dark:text-[#36D6B0] font-mono text-[11px] sm:text-xs font-medium mb-5">
+            <span class="relative flex h-2 w-2 shrink-0">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#36D6B0] opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-2 w-2 bg-[#0D9488] dark:bg-[#36D6B0]"></span>
+            </span>
+            <span>{{ isAmharic ? t('hero_status') : experienceBadge }}</span>
+          </div>
 
+          <!-- Display Name & Full Role Headline -->
           <h1
-            class="dc-hero-fade font-display text-[42px] sm:text-6xl lg:text-[62px] xl:text-[68px] font-extrabold tracking-[-0.03em] leading-[1.03] text-[#0B1220] dark:text-[#F4F7FA] mb-6"
-            style="animation-delay: 60ms;"
+            class="dc-hero-fade font-display text-[42px] sm:text-6xl lg:text-[62px] xl:text-[68px] font-extrabold tracking-[-0.03em] leading-[1.03] text-[#0B1220] dark:text-[#F4F7FA] mb-3"
+            style="animation-delay: 50ms;"
           >
-            <template v-if="isAmharic">
-              <span class="block">{{ developerName }}</span>
-              <span class="block text-[#0E9AA7] dark:text-[#36D6B0] mt-1">{{ t('hero_title') }}</span>
-            </template>
-            <template v-else>
-              <span class="block">Building</span>
-              <span class="block">Digital</span>
-              <span class="block text-[#0E9AA7] dark:text-[#36D6B0]">Experiences</span>
-              <span class="block">That Matter</span>
-            </template>
+            {{ developerName }}
           </h1>
 
           <p
-            class="dc-hero-fade text-sm sm:text-base lg:text-[17px] text-slate-600 dark:text-[#A1ACBA] leading-[1.65] max-w-[460px] mb-8"
-            style="animation-delay: 120ms;"
+            class="dc-hero-fade font-display text-lg sm:text-xl lg:text-2xl font-bold text-[#0E9AA7] dark:text-[#36D6B0] leading-snug mb-5"
+            style="animation-delay: 90ms;"
+          >
+            {{ isAmharic ? t('hero_tagline') : roleHeadline }}
+          </p>
+
+          <!-- Value Proposition Subtitle -->
+          <p
+            class="dc-hero-fade text-sm sm:text-base lg:text-[17px] text-slate-600 dark:text-[#A1ACBA] leading-[1.65] max-w-[560px] mb-6"
+            style="animation-delay: 130ms;"
           >
             {{ heroDescription }}
           </p>
 
+          <!-- Education & Location Metadata -->
           <div
-            class="dc-hero-fade flex flex-wrap items-center gap-3.5 mb-8 w-full sm:w-auto"
-            style="animation-delay: 180ms;"
+            class="dc-hero-fade flex flex-col sm:flex-row sm:flex-wrap gap-y-2 gap-x-5 text-xs sm:text-[13px] text-slate-600 dark:text-[#A1ACBA] mb-8"
+            style="animation-delay: 165ms;"
+          >
+            <span class="inline-flex items-center gap-2">
+              <svg class="w-4 h-4 text-[#0E9AA7] dark:text-[#24C9CF] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+                <path d="M6 12v5c3 3 9 3 12 0v-5" />
+              </svg>
+              <span>B.Sc. in Software Engineering (4th Year), Wollo University — Ethiopia</span>
+            </span>
+            <span class="inline-flex items-center gap-2">
+              <svg class="w-4 h-4 text-[#0D9488] dark:text-[#36D6B0] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                <circle cx="12" cy="10" r="3" />
+              </svg>
+              <span>Dessie, Ethiopia (Open to Remote &amp; On-Site Internships / Projects)</span>
+            </span>
+          </div>
+
+          <!-- 3 Primary CTAs -->
+          <div
+            class="dc-hero-fade flex flex-wrap items-center gap-3 mb-7 w-full sm:w-auto"
+            style="animation-delay: 200ms;"
           >
             <a
               href="#projects"
               @click.prevent="$emit('navigate-section', 'projects')"
-              class="group/cta inline-flex items-center justify-center gap-2 px-7 py-3 rounded-full text-sm font-semibold bg-[#0E9AA7] hover:bg-[#0D9488] text-white dark:bg-[#36D6B0] dark:hover:bg-[#24C9CF] dark:text-[#051415] transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] whitespace-nowrap w-full sm:w-auto"
+              class="group/cta inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full text-sm font-semibold bg-[#0E9AA7] hover:bg-[#0D9488] text-white dark:bg-[#36D6B0] dark:hover:bg-[#24C9CF] dark:text-[#051415] transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] whitespace-nowrap w-full sm:w-auto"
             >
-              <span>{{ t('hero_cta_projects', 'View Projects') }}</span>
+              <span>{{ t('hero_cta_projects', 'View My Projects') }}</span>
               <span aria-hidden="true" class="transition-transform duration-200 group-hover/cta:translate-x-0.5">&rarr;</span>
+            </a>
+
+            <a
+              :href="cvDownloadUrl"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full text-sm font-semibold border border-slate-300 dark:border-white/20 bg-white/80 dark:bg-white/[0.04] text-[#0B1220] dark:text-[#F4F7FA] hover:border-[#0E9AA7] dark:hover:border-[#24C9CF] hover:bg-slate-100 dark:hover:bg-white/[0.08] transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] whitespace-nowrap w-full sm:w-auto"
+            >
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              <span>{{ t('hero_cta_cv', 'Download CV') }}</span>
             </a>
 
             <a
               href="#contact"
               @click.prevent="$emit('navigate-section', 'contact')"
-              class="inline-flex items-center justify-center px-7 py-3 rounded-full text-sm font-semibold border border-slate-300 dark:border-[#36D6B0]/45 bg-white/70 dark:bg-[#081317]/60 text-[#0B1220] dark:text-[#F4F7FA] hover:border-[#0E9AA7] dark:hover:border-[#36D6B0] hover:bg-slate-100 dark:hover:bg-[#36D6B0]/10 transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] whitespace-nowrap w-full sm:w-auto"
+              class="inline-flex items-center justify-center px-6 py-3 rounded-full text-sm font-semibold border border-slate-300 dark:border-[#36D6B0]/45 bg-white/60 dark:bg-[#081317]/60 text-[#0B1220] dark:text-[#F4F7FA] hover:border-[#0E9AA7] dark:hover:border-[#36D6B0] hover:bg-slate-100 dark:hover:bg-[#36D6B0]/10 transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] whitespace-nowrap w-full sm:w-auto"
             >
               {{ t('hero_cta_contact', 'Get in Touch') }}
             </a>
           </div>
 
-          <SocialLinks
-            v-if="hasSocials"
-            :profile="profile"
-            size="lg"
-            class="dc-hero-fade"
+          <!-- Social Links + Direct Email & Copy-to-Clipboard -->
+          <div
+            class="dc-hero-fade flex flex-wrap items-center gap-3"
             style="animation-delay: 240ms;"
-          />
+          >
+            <SocialLinks v-if="hasSocials" :profile="profile" size="md" />
+
+            <div
+              v-if="emailAddress"
+              class="inline-flex items-center gap-1 rounded-full pl-3.5 pr-1 py-1 border border-slate-300 dark:border-white/15 bg-white/80 dark:bg-white/[0.03]"
+            >
+              <a
+                :href="`mailto:${emailAddress}`"
+                class="inline-flex items-center gap-1.5 text-xs font-mono text-slate-700 dark:text-[#E5ECF2] hover:text-[#0E9AA7] dark:hover:text-[#36D6B0] transition-colors"
+                title="Send email to Amir Hassen"
+              >
+                <TechIcons name="email" custom-class="w-3.5 h-3.5 shrink-0" />
+                <span>{{ emailAddress }}</span>
+              </a>
+              <button
+                type="button"
+                @click="copyEmail"
+                :aria-label="emailCopied ? 'Email copied' : 'Copy email address'"
+                :title="emailCopied ? 'Copied!' : 'Copy email'"
+                class="w-7 h-7 rounded-full inline-flex items-center justify-center text-slate-500 dark:text-[#A1ACBA] hover:text-[#0E9AA7] dark:hover:text-[#36D6B0] hover:bg-slate-100 dark:hover:bg-white/[0.08] transition-colors cursor-pointer"
+              >
+                <svg v-if="emailCopied" class="w-3.5 h-3.5 text-[#0D9488] dark:text-[#36D6B0]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+                <svg v-else class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                </svg>
+              </button>
+            </div>
+          </div>
         </div>
 
         <!-- RIGHT COLUMN: Smart Adaptive Portrait Stage -->
-        <!-- Automatically adapts between:
-             - 'cutout'     : transparent PNG/WebP -> seamless full-height cutout over teal arc
-             - 'dark-blend' : dark-background portrait -> frameless feathered portrait
-             - 'studio'     : bright-background / square headshot -> razor-sharp circular portrait inside teal arc -->
-        <div class="dc-hero-portrait lg:col-span-6 relative flex flex-col items-center lg:items-end justify-end self-end w-full" style="animation-delay: 80ms;">
+        <div class="dc-hero-portrait lg:col-span-5 relative flex flex-col items-center lg:items-end justify-end self-end w-full" style="animation-delay: 80ms;">
 
           <!-- MODE 1 & 2: Seamless Full-Height Cutout / Dark-Background Portrait -->
           <div
             v-if="avatarUrl && portraitMode !== 'studio'"
-            class="relative w-full max-w-[460px] sm:max-w-[520px] lg:max-w-[580px] flex flex-col items-center lg:items-end"
+            class="relative w-full max-w-[440px] sm:max-w-[480px] lg:max-w-[520px] flex flex-col items-center lg:items-end"
           >
-            <div class="relative z-10 w-full h-[380px] sm:h-[470px] lg:h-[580px] xl:h-[630px] flex items-end justify-center lg:justify-end">
+            <div class="relative z-10 w-full h-[360px] sm:h-[440px] lg:h-[540px] xl:h-[590px] flex items-end justify-center lg:justify-end">
               <OptimizedImage
                 :src="avatarUrl"
-                :alt="`${developerName} — Full-Stack Developer`"
+                :alt="`${developerName} — Full-Stack Software Engineer`"
                 :width="900"
                 :height="1100"
-                sizes="(max-width: 640px) 92vw, (max-width: 1024px) 520px, 580px"
+                sizes="(max-width: 640px) 92vw, (max-width: 1024px) 480px, 520px"
                 fit="contain"
                 position="bottom"
                 priority
@@ -147,18 +212,16 @@
 
             <HeroCodeCard
               :name="developerName"
-              class="relative z-30 w-full max-w-[340px] mb-8 lg:mb-0 lg:w-[320px] xl:w-[345px] lg:absolute lg:bottom-[5%] lg:-left-[18%] xl:-left-[22%]"
+              class="relative z-30 w-full max-w-[350px] mb-8 lg:mb-0 lg:w-[330px] xl:w-[360px] lg:absolute lg:bottom-[5%] lg:-left-[10%]"
             />
           </div>
 
-          <!-- MODE 3: Studio Circular Composition (for bright/light-background or close-up square photos — zero ugly box, zero cropped hair, crisp resolution!) -->
+          <!-- MODE 3: Studio Circular Monogram / Portrait Stage -->
           <div
             v-else
-            class="relative w-full max-w-[440px] lg:max-w-[500px] pb-10 sm:pb-12 lg:pb-16 flex flex-col items-center"
+            class="relative w-full max-w-[420px] lg:max-w-[460px] pb-10 sm:pb-12 lg:pb-16 flex flex-col items-center"
           >
-            <!-- Clean circular portrait stage nestled right over the teal backdrop -->
             <div class="relative z-10 flex items-center justify-center">
-              <!-- Delicate concentric accent ring -->
               <div
                 aria-hidden="true"
                 class="absolute -inset-4 rounded-full border border-[#36D6B0]/20"
@@ -168,14 +231,14 @@
                 class="absolute -inset-8 rounded-full border border-[#24C9CF]/10 hidden sm:block"
               ></div>
 
-              <div class="w-[260px] h-[260px] sm:w-[310px] sm:h-[310px] lg:w-[340px] lg:h-[340px] xl:w-[360px] xl:h-[360px] rounded-full overflow-hidden bg-[#0D1420] ring-2 ring-[#36D6B0]/40 shadow-[0_24px_70px_-18px_rgba(0,0,0,0.65)]">
+              <div class="w-[240px] h-[240px] sm:w-[290px] sm:h-[290px] lg:w-[310px] lg:h-[310px] xl:w-[335px] xl:h-[335px] rounded-full overflow-hidden bg-gradient-to-br from-[#0F242B] via-[#0D1420] to-[#081018] ring-2 ring-[#36D6B0]/40 shadow-[0_24px_70px_-18px_rgba(0,0,0,0.65)]">
                 <OptimizedImage
                   v-if="avatarUrl"
                   :src="avatarUrl"
-                  :alt="`${developerName} — Full-Stack Developer`"
+                  :alt="`${developerName} — Full-Stack Software Engineer`"
                   :width="460"
                   :height="460"
-                  sizes="(max-width: 640px) 260px, (max-width: 1024px) 310px, 360px"
+                  sizes="(max-width: 640px) 240px, (max-width: 1024px) 290px, 335px"
                   fit="cover"
                   position="top"
                   priority
@@ -183,22 +246,23 @@
                   @load="analyzePortrait"
                 >
                   <template #fallback>
-                    <div class="w-full h-full flex flex-col items-center justify-center text-[#0E9AA7] dark:text-[#36D6B0]">
-                      <span class="font-display text-6xl font-bold">AH</span>
+                    <div class="w-full h-full flex flex-col items-center justify-center text-[#36D6B0] px-6 text-center">
+                      <span class="font-display text-6xl font-extrabold tracking-tight">AH</span>
+                      <span class="font-mono text-[11px] uppercase tracking-[0.2em] text-[#A1ACBA] mt-2">Amir Hassen Yimer</span>
                     </div>
                   </template>
                 </OptimizedImage>
-                <div v-else class="w-full h-full flex flex-col items-center justify-center text-[#0E9AA7] dark:text-[#36D6B0]">
-                  <span class="font-display text-6xl font-bold">AH</span>
-                  <span class="font-mono text-xs text-slate-500 dark:text-[#A1ACBA] mt-1">DEV.CRAFT</span>
+                <div v-else class="w-full h-full flex flex-col items-center justify-center text-[#36D6B0] px-6 text-center">
+                  <span class="font-display text-6xl sm:text-7xl font-extrabold tracking-tight bg-gradient-to-br from-[#36D6B0] to-[#24C9CF] bg-clip-text text-transparent">AH</span>
+                  <span class="font-mono text-[11px] uppercase tracking-[0.18em] text-[#E5ECF2] mt-2">Amir Hassen Yimer</span>
+                  <span class="font-mono text-[10px] text-[#728091] mt-1">Wollo University · SWE</span>
                 </div>
               </div>
             </div>
 
-            <!-- Code Editor Card sits cleanly beneath portrait (never touches face or chin) -->
             <HeroCodeCard
               :name="developerName"
-              class="relative z-20 -mt-5 sm:-mt-6 w-full max-w-[350px] sm:max-w-[375px] lg:-ml-16 xl:-ml-20"
+              class="relative z-20 -mt-5 sm:-mt-6 w-full max-w-[355px] sm:max-w-[385px]"
             />
           </div>
 
@@ -210,11 +274,14 @@
 </template>
 
 <script setup>
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, onUnmounted } from 'vue'
 import SocialLinks from './SocialLinks.vue'
+import TechIcons from './TechIcons.vue'
 import OptimizedImage from './OptimizedImage.vue'
 import HeroCodeCard from './HeroCodeCard.vue'
+import { api } from '../services/api'
 import { useI18n } from '../composables/useI18n'
+import { useToast } from '../composables/useToast'
 
 const props = defineProps({
   profile: {
@@ -226,9 +293,12 @@ const props = defineProps({
 defineEmits(['navigate-page', 'navigate-section'])
 
 const { t, isAmharic } = useI18n()
+const toast = useToast()
+const cvDownloadUrl = api.getDownloadCvUrl()
 
-// Default to crisp 'studio' circle to prevent blurry white-box flash; auto-upgrades on load
 const portraitMode = ref('studio')
+const emailCopied = ref(false)
+let copyTimer = null
 
 const developerName = computed(() => {
   const raw = props.profile?.developer_name?.trim()
@@ -238,12 +308,30 @@ const developerName = computed(() => {
   return raw
 })
 
+const roleHeadline = computed(() => {
+  const raw = props.profile?.tagline?.trim()
+  if (!raw || raw.includes('// SPECIALIST')) {
+    return 'Full-Stack Software Engineer | 4th-Year Software Engineering Student'
+  }
+  return raw
+})
+
+const experienceBadge = computed(() =>
+  props.profile?.experience_badge || '1+ Year of Hands-On Software Engineering Experience'
+)
+
 const heroDescription = computed(() => {
   if (isAmharic.value) return t('hero_subtitle')
   const raw = props.profile?.hero_subtitle?.trim()
   if (!raw || raw.includes("Hi, I'm a developer who crafts") || raw.includes("I'm a passionate full-stack developer")) {
-    return 'Crafting elegant solutions with modern technologies. Specialized in Laravel, Vue.js, and scalable web architecture.'
+    return 'Building scalable web applications, mobile platforms, and AI-powered systems with Laravel, Vue, React, FastAPI, and Flutter.'
   }
+  return raw
+})
+
+const emailAddress = computed(() => {
+  const raw = props.profile?.email?.trim()
+  if (!raw || raw === 'hello@developer.com') return 'amirhassen2025@gmail.com'
   return raw
 })
 
@@ -257,7 +345,21 @@ watch(avatarUrl, () => {
   portraitMode.value = 'studio'
 })
 
-// Inspect loaded photo's corners & dimensions so ANY uploaded image looks studio-grade automatically
+const copyEmail = async () => {
+  if (!emailAddress.value) return
+  try {
+    await navigator.clipboard.writeText(emailAddress.value)
+    emailCopied.value = true
+    toast.success(`Copied ${emailAddress.value} to clipboard.`, 'Email Copied')
+    if (copyTimer) clearTimeout(copyTimer)
+    copyTimer = setTimeout(() => {
+      emailCopied.value = false
+    }, 2200)
+  } catch {
+    toast.info(`Email: ${emailAddress.value}`, 'Copy Unavailable')
+  }
+}
+
 const analyzePortrait = (event) => {
   const img = event?.target
   if (!img || !img.naturalWidth || !img.naturalHeight) return
@@ -294,17 +396,13 @@ const analyzePortrait = (event) => {
     const avgLum = luminanceSum / sampleCoords.length
 
     if (transparentCount >= 2) {
-      // Transparent PNG/WebP cutout: seamless full-height presentation matching the reference
       portraitMode.value = 'cutout'
     } else if (isHighRes && isTallPortrait && avgLum < 90) {
-      // Dark-background high-res vertical portrait: frameless feathered edge blend
       portraitMode.value = 'dark-blend'
     } else {
-      // Light/neutral background or close-up square photo: crisp studio circle (no blurry box, no faded hair)
       portraitMode.value = 'studio'
     }
   } catch {
-    // Cross-origin canvas restriction: keep crisp studio circular portrait
     portraitMode.value = 'studio'
   }
 }
@@ -312,4 +410,8 @@ const analyzePortrait = (event) => {
 const hasSocials = computed(() =>
   Boolean(props.profile?.github_url || props.profile?.linkedin_url || props.profile?.twitter_url || props.profile?.telegram_url)
 )
+
+onUnmounted(() => {
+  if (copyTimer) clearTimeout(copyTimer)
+})
 </script>

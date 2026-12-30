@@ -11,7 +11,7 @@
           v-reveal="idx * 55"
           class="dc-card p-5 sm:p-6 flex flex-col justify-center"
         >
-          <span class="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#0B1220] dark:text-[#F4F7FA] tabular-nums">
+          <span class="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#0E9AA7] dark:text-[#36D6B0] tabular-nums">
             {{ item.value }}
           </span>
           <span class="text-xs sm:text-sm text-slate-600 dark:text-[#A1ACBA] mt-1 font-medium">

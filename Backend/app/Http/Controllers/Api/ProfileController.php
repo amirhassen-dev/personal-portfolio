@@ -126,13 +126,14 @@ class ProfileController extends Controller
         $education = \App\Models\Experience::where('type', 'education')->orderBy('sort_order', 'asc')->get()->toArray();
 
         $cvData = [
-            'name' => $profile->developer_name ?? 'Senior Full-Stack Developer',
-            'tagline' => $profile->tagline ?? 'FULL-STACK DEVELOPER // SPECIALIST',
-            'email' => $profile->email ?? 'hello@developer.com',
-            'github' => $profile->github_url ?? 'https://github.com/developer',
-            'linkedin' => $profile->linkedin_url ?? 'https://linkedin.com/in/developer',
-            'bio' => $profile->about_bio ?? ($profile->hero_subtitle ?? 'Experienced Full-Stack Developer specializing in high-concurrency Laravel APIs, resilient MySQL database schemas, and reactive Vue 3 user interfaces.'),
-            'skills' => !empty($skills) ? $skills : ['Laravel', 'Vue.js', 'MySQL', 'Tailwind CSS', 'Docker', 'Redis', 'PHP', 'JavaScript'],
+            'name' => $profile->developer_name ?? 'Amir Hassen Yimer',
+            'tagline' => $profile->tagline ?? 'Full-Stack Software Engineer | 4th-Year Software Engineering Student',
+            'email' => $profile->email ?? 'amirhassen2025@gmail.com',
+            'github' => $profile->github_url ?? 'https://github.com/amirhassen-dev',
+            'linkedin' => $profile->linkedin_url ?? 'https://linkedin.com/in/amir-hassen-yimer-2bb470369',
+            'location' => 'Dessie, Ethiopia',
+            'bio' => $profile->about_bio ?? ($profile->hero_subtitle ?? 'I am a 4th-year Software Engineering student at Wollo University with over 1 year of hands-on experience designing, building, and deploying full-stack software with Laravel, Vue, React, FastAPI, and Flutter.'),
+            'skills' => !empty($skills) ? $skills : ['Laravel 11', 'PHP', 'Python', 'FastAPI', 'Vue 3', 'React 18', 'Flutter', 'MySQL', 'Docker'],
             'experiences' => $experiences,
             'education' => $education,
         ];

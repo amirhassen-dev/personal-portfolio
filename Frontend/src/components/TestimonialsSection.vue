@@ -1,5 +1,5 @@
 <template>
-  <section id="testimonials" class="dc-section dc-section-alt">
+  <section id="testimonials" class="dc-section dc-section-alt scroll-mt-20">
     <div class="dc-container">
       <div class="relative rounded-3xl p-6 sm:p-10 lg:p-12 border border-slate-200 dark:border-slate-700/35 bg-white/70 dark:bg-[#080D14]/70 overflow-hidden">
         <div
@@ -11,23 +11,29 @@
         <div class="relative z-10">
           <!-- Header -->
           <div v-reveal class="text-center max-w-2xl mx-auto mb-10">
-            <span class="dc-eyebrow mb-3 justify-center">{{ t('testimonials_badge', 'ENDORSEMENTS') }}</span>
-            <h2 class="dc-heading mb-3">{{ t('testimonials_title', 'Client & Peer Testimonials') }}</h2>
+            <span class="dc-eyebrow mb-3 justify-center">{{ t('testimonials_badge', 'TESTIMONIALS') }}</span>
+            <h2 class="dc-heading mb-3">{{ t('testimonials_title', 'What Collaborators & Advisors Say') }}</h2>
             <p class="dc-subheading">
-              {{ t('testimonials_subtitle', 'Feedback from CTOs, product leaders, and engineering colleagues on delivered solutions.') }}
+              {{ t('testimonials_subtitle', 'Feedback from project teammates, peer reviewers, and advisors. Attribution labels are editable in the Admin CMS.') }}
             </p>
           </div>
 
-          <!-- Cards Grid (3 initially, subtle View More if additional exist) -->
+          <!-- Mobile horizontal snap carousel, 3-card grid on md+ -->
           <template v-if="testimonials.length > 0">
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+            <div v-reveal="40" class="flex md:grid md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 overflow-x-auto md:overflow-visible snap-x snap-mandatory pb-2 md:pb-0 -mx-2 px-2 md:mx-0 md:px-0">
               <TestimonialCard
-                v-for="(item, idx) in visibleTestimonials"
+                v-for="item in visibleTestimonials"
                 :key="item.id || item.name"
-                v-reveal="idx * 55"
                 :item="item"
                 :is-amharic="isAmharic"
+                class="min-w-[85%] sm:min-w-[70%] md:min-w-0 snap-center shrink-0 md:shrink"
               />
+            </div>
+
+            <div class="md:hidden mt-3 text-center">
+              <span class="font-mono text-[10px] text-slate-500 dark:text-[#728091]">
+                Swipe to read all {{ visibleTestimonials.length }} testimonials &rarr;
+              </span>
             </div>
 
             <div v-if="testimonials.length > INITIAL_COUNT" class="mt-8 flex flex-col items-center gap-2">
@@ -45,10 +51,9 @@
             </div>
           </template>
 
-          <!-- Empty State (no fabricated quotes) -->
           <div v-else class="py-10 text-center">
             <p class="text-sm text-slate-500 dark:text-[#A1ACBA]">
-              Verified client and peer testimonials will appear here once published.
+              Verified collaborator and advisor testimonials will appear here once published.
             </p>
           </div>
         </div>

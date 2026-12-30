@@ -22,7 +22,12 @@
           fit="cover"
           position="center"
           custom-class="w-full h-full opacity-75"
-        />
+        >
+          <template #fallback>
+            <ProjectPreviewArt :slug="project.slug" :title="project.title" :category="project.category" />
+          </template>
+        </OptimizedImage>
+        <ProjectPreviewArt v-else :slug="project.slug" :title="project.title" :category="project.category" />
         <div class="absolute inset-0 bg-gradient-to-t from-[#0D1420] via-[#0D1420]/35 to-transparent"></div>
 
         <button
@@ -127,6 +132,7 @@
 import { onMounted, onUnmounted } from 'vue'
 import TechIcons from './TechIcons.vue'
 import OptimizedImage from './OptimizedImage.vue'
+import ProjectPreviewArt from './ProjectPreviewArt.vue'
 
 const props = defineProps({
   project: {

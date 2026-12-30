@@ -1,9 +1,8 @@
 <template>
   <footer class="relative z-10 py-10 sm:py-12 bg-[#F8FAFC] dark:bg-[#080D14]">
     <div class="dc-container">
-      <!-- Sleek minimal framed footer inspired by Reference Image 6 -->
       <div v-reveal.fade class="dc-card p-6 sm:p-10">
-        <!-- Top Bar: Brand + Tagline on left, Social Icons on right -->
+        <!-- Top Bar: Brand + Role Tagline on left, Social Icons on right -->
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-8 border-b border-slate-200/80 dark:border-slate-700/35">
           <div class="flex flex-wrap items-center gap-3">
             <button
@@ -12,11 +11,11 @@
               class="flex items-center gap-2 font-mono text-sm font-bold tracking-[0.14em] text-[#0B1220] dark:text-[#F4F7FA] cursor-pointer"
             >
               <span class="w-2 h-2 rounded-full bg-[#24C9CF]"></span>
-              <span>{{ brandName || 'DEV.CRAFT' }}</span>
+              <span>{{ brandName || 'AMIR.DEV' }}</span>
             </button>
             <span class="hidden sm:inline text-slate-300 dark:text-slate-700">|</span>
             <p class="text-xs text-slate-500 dark:text-[#A1ACBA]">
-              Full-stack software engineering with Laravel, Vue.js 3, and MySQL.
+              {{ t('footer_tagline', 'Full-Stack Software Engineer building with Laravel, Vue, React, FastAPI, and Flutter.') }}
             </p>
           </div>
 
@@ -25,17 +24,20 @@
 
         <!-- Middle Row: Statement + Clean Navigation Columns -->
         <div class="py-10 grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
-          <div class="md:col-span-6 space-y-5">
-            <h3 class="font-display text-2xl sm:text-3xl font-bold tracking-[-0.025em] text-[#0B1220] dark:text-[#F4F7FA] max-w-sm leading-tight">
-              Let's build reliable software that lasts.
+          <div class="md:col-span-6 space-y-4">
+            <h3 class="font-display text-2xl sm:text-3xl font-bold tracking-[-0.025em] text-[#0B1220] dark:text-[#F4F7FA] max-w-md leading-tight">
+              Let's build reliable software that solves real problems.
             </h3>
-            <div class="flex flex-wrap items-center gap-3">
+            <p class="text-xs text-slate-500 dark:text-[#A1ACBA]">
+              {{ ownerName }} &middot; Wollo University, Dessie, Ethiopia
+            </p>
+            <div class="flex flex-wrap items-center gap-3 pt-1">
               <button
                 type="button"
                 @click="$emit('navigate', { id: 'contact', type: 'section', target: 'contact' })"
                 class="dc-btn-primary text-xs py-2.5 px-4"
               >
-                Start a Conversation
+                Get in Touch
               </button>
               <a
                 :href="cvDownloadUrl"
@@ -43,7 +45,7 @@
                 rel="noopener noreferrer"
                 class="dc-btn-secondary text-xs py-2.5 px-4"
               >
-                Download Resume
+                Download CV
               </a>
             </div>
           </div>
@@ -67,26 +69,36 @@
 
           <div class="md:col-span-3">
             <h4 class="font-mono text-[11px] uppercase tracking-[0.16em] text-slate-500 dark:text-[#728091] mb-3">
-              Resources
+              Contact &amp; Links
             </h4>
             <ul class="space-y-2 text-sm">
               <li>
-                <button
-                  type="button"
-                  @click="$emit('navigate', { id: 'articles', type: 'section', target: 'articles' })"
-                  class="text-slate-600 dark:text-[#A1ACBA] hover:text-[#0E9AA7] dark:hover:text-[#24C9CF] transition-colors duration-[180ms] cursor-pointer"
+                <a
+                  :href="`mailto:${emailAddress}`"
+                  class="text-slate-600 dark:text-[#A1ACBA] hover:text-[#0E9AA7] dark:hover:text-[#24C9CF] transition-colors duration-[180ms] break-all"
                 >
-                  {{ t('nav_articles', 'Articles') }}
-                </button>
+                  {{ emailAddress }}
+                </a>
               </li>
               <li>
-                <button
-                  type="button"
-                  @click="$emit('navigate', { id: 'testimonials', type: 'section', target: 'testimonials' })"
-                  class="text-slate-600 dark:text-[#A1ACBA] hover:text-[#0E9AA7] dark:hover:text-[#24C9CF] transition-colors duration-[180ms] cursor-pointer"
+                <a
+                  :href="githubHref"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="text-slate-600 dark:text-[#A1ACBA] hover:text-[#0E9AA7] dark:hover:text-[#24C9CF] transition-colors duration-[180ms]"
                 >
-                  {{ t('nav_testimonials', 'Testimonials') }}
-                </button>
+                  GitHub &nearr;
+                </a>
+              </li>
+              <li>
+                <a
+                  :href="linkedinHref"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="text-slate-600 dark:text-[#A1ACBA] hover:text-[#0E9AA7] dark:hover:text-[#24C9CF] transition-colors duration-[180ms]"
+                >
+                  LinkedIn &nearr;
+                </a>
               </li>
               <li>
                 <a
@@ -95,7 +107,7 @@
                   rel="noopener noreferrer"
                   class="text-slate-600 dark:text-[#A1ACBA] hover:text-[#0E9AA7] dark:hover:text-[#24C9CF] transition-colors duration-[180ms]"
                 >
-                  Resume (PDF)
+                  Resume / CV (PDF)
                 </a>
               </li>
             </ul>
@@ -105,7 +117,7 @@
         <!-- Bottom Bar: Copyright & Circular Back to Top -->
         <div class="pt-6 border-t border-slate-200/80 dark:border-slate-700/35 flex items-center justify-between gap-4">
           <p class="text-xs text-slate-500 dark:text-[#728091]">
-            &copy; {{ new Date().getFullYear() }} {{ ownerName }} &middot; {{ brandName || 'DEV.CRAFT' }}. {{ t('footer_rights', 'All rights reserved.') }}
+            &copy; {{ new Date().getFullYear() }} {{ ownerName }} &middot; {{ brandName || 'AMIR.DEV' }}. {{ t('footer_rights', 'All rights reserved.') }}
           </p>
 
           <button
@@ -130,11 +142,12 @@ import { computed } from 'vue'
 import SocialLinks from './SocialLinks.vue'
 import { api } from '../services/api'
 import { useI18n } from '../composables/useI18n'
+import { safeExternalUrl } from '../utils/urlHelpers'
 
 const props = defineProps({
   brandName: {
     type: String,
-    default: 'DEV.CRAFT',
+    default: 'AMIR.DEV',
   },
   developerName: {
     type: String,
@@ -153,8 +166,28 @@ const cvDownloadUrl = api.getDownloadCvUrl()
 
 const ownerName = computed(() => {
   const raw = (props.developerName || props.profile?.developer_name || '').trim()
-  if (!raw || raw.toLowerCase() === 'alex rivera') return 'Amir Hassen'
+  if (!raw || raw.toLowerCase() === 'alex rivera') return 'Amir Hassen Yimer'
+  return raw === 'Amir Hassen' ? 'Amir Hassen Yimer' : raw
+})
+
+const emailAddress = computed(() => {
+  const raw = props.profile?.email?.trim()
+  if (!raw || raw === 'hello@developer.com') return 'amirhassen2025@gmail.com'
   return raw
+})
+
+const githubHref = computed(() => {
+  const raw = props.profile?.github_url?.trim()
+  const target = !raw || raw.includes('github.com/developer') ? 'https://github.com/amirhassen-dev' : raw
+  return safeExternalUrl(target) || 'https://github.com/amirhassen-dev'
+})
+
+const linkedinHref = computed(() => {
+  const raw = props.profile?.linkedin_url?.trim()
+  const target = !raw || raw.includes('linkedin.com/in/developer')
+    ? 'https://linkedin.com/in/amir-hassen-yimer-2bb470369'
+    : raw
+  return safeExternalUrl(target) || 'https://linkedin.com/in/amir-hassen-yimer-2bb470369'
 })
 
 const hasSocials = computed(() =>
@@ -163,9 +196,10 @@ const hasSocials = computed(() =>
 
 const navItems = computed(() => [
   { id: 'home', label: t('nav_home', 'Home'), type: 'page', page: 'home' },
-  { id: 'about', label: t('nav_about', 'About'), type: 'page', page: 'about' },
   { id: 'projects', label: t('nav_projects', 'Projects'), type: 'section', target: 'projects' },
-  { id: 'skills', label: t('nav_skills', 'Stack'), type: 'section', target: 'skills' },
+  { id: 'skills', label: t('nav_skills', 'Skills'), type: 'section', target: 'skills' },
+  { id: 'testimonials', label: t('nav_testimonials', 'Testimonials'), type: 'section', target: 'testimonials' },
+  { id: 'about', label: t('nav_about', 'About'), type: 'section', target: 'about' },
   { id: 'contact', label: t('nav_contact', 'Contact'), type: 'section', target: 'contact' },
 ])
 

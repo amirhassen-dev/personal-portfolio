@@ -6,7 +6,7 @@
         <span class="dc-eyebrow mb-3">{{ t('projects_badge', 'SELECTED WORK') }}</span>
         <h2 class="dc-heading mb-3">{{ t('projects_title', 'Featured Projects') }}</h2>
         <p class="dc-subheading">
-          {{ t('projects_subtitle', 'Selected work demonstrating scalable architecture, clean interfaces, and real-world problem solving.') }}
+          {{ t('projects_subtitle', 'Full-stack web, mobile, and ML systems designed from requirements specs through deployment.') }}
         </p>
       </div>
 
@@ -122,9 +122,22 @@ const props = defineProps({
 defineEmits(['open-case-study'])
 
 const sectionRef = ref(null)
-const categories = ['All', 'Full-Stack', 'Backend', 'Frontend', 'Tools']
 const activeCategory = ref('All')
 const searchQuery = ref('')
+
+// Derive category pills dynamically from loaded projects so AI & ML, Mobile & Web, Full-Stack, etc. stay in sync with the CMS
+const categories = computed(() => {
+  const list = ['All', 'Featured']
+  const seen = new Set(list.map((c) => c.toLowerCase()))
+  ;(props.projects || []).forEach((p) => {
+    const cat = p.category?.trim()
+    if (cat && !seen.has(cat.toLowerCase())) {
+      seen.add(cat.toLowerCase())
+      list.push(cat)
+    }
+  })
+  return list
+})
 
 const resetFilters = () => {
   searchQuery.value = ''
@@ -132,9 +145,19 @@ const resetFilters = () => {
 }
 
 const filteredProjects = computed(() => {
-  let list = props.projects || []
+  let list = [...(props.projects || [])]
 
-  if (activeCategory.value !== 'All') {
+  // Featured projects always surface first in their configured sort_order
+  list.sort((a, b) => {
+    if (Boolean(a.is_featured) !== Boolean(b.is_featured)) {
+      return a.is_featured ? -1 : 1
+    }
+    return (Number(a.sort_order) || 999) - (Number(b.sort_order) || 999)
+  })
+
+  if (activeCategory.value === 'Featured') {
+    list = list.filter((p) => Boolean(p.is_featured))
+  } else if (activeCategory.value !== 'All') {
     list = list.filter((p) => p.category?.toLowerCase() === activeCategory.value.toLowerCase())
   }
 

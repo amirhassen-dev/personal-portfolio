@@ -60,7 +60,7 @@ class PortfolioApiTest extends TestCase
      */
     public function test_can_fetch_single_project_case_study(): void
     {
-        $response = $this->getJson('/api/v1/projects/saas-analytics-dashboard');
+        $response = $this->getJson('/api/v1/projects/marketwise-ai');
 
         $response->assertStatus(200)
             ->assertJsonStructure([
