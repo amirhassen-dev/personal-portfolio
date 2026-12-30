@@ -133,6 +133,7 @@
 
       <!-- Authenticated Client Workspace Modal (RBAC Verified) -->
       <ClientDashboardModal
+        v-if="isAuthenticated"
         :is-open="isClientDashboardOpen"
         @close="closeClientDashboard"
         @require-auth="isClientDashboardOpen = false; openAuthModal('login')"
@@ -147,7 +148,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue'
+import { ref, computed, defineAsyncComponent, onMounted, onUnmounted, nextTick } from 'vue'
 import { api } from './services/api'
 import { useTheme } from './composables/useTheme'
 import { useAuth } from './composables/useAuth'
@@ -173,10 +174,12 @@ import AboutSection from './components/AboutSection.vue'
 import AboutPage from './components/AboutPage.vue'
 import ContactSection from './components/ContactSection.vue'
 import CaseStudyModal from './components/CaseStudyModal.vue'
-import AdminModal from './components/AdminModal.vue'
-import ClientDashboardModal from './components/ClientDashboardModal.vue'
 import ToastContainer from './components/ToastContainer.vue'
 import Footer from './components/Footer.vue'
+
+// Code-split authenticated dashboards so public visitors don't download them
+const AdminModal = defineAsyncComponent(() => import('./components/AdminModal.vue'))
+const ClientDashboardModal = defineAsyncComponent(() => import('./components/ClientDashboardModal.vue'))
 
 const loading = ref(true)
 const profile = ref({})
