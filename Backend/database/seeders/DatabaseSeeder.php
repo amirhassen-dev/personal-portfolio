@@ -76,19 +76,27 @@ class DatabaseSeeder extends Seeder
             $permissionModels['view_own_inquiries']->id,
         ]);
 
-        // 1. Create Authorized Admin User (configurable via env, never exposed in frontend)
+        // 1. Create Authorized Admin User (require explicit password outside local/testing)
         $adminEmail = Str::lower(trim((string) env('SEED_ADMIN_EMAIL', 'admin@portfolio.com')));
-        $adminPassword = (string) env('SEED_ADMIN_PASSWORD', 'Password123!');
+        $envAdminPassword = env('SEED_ADMIN_PASSWORD');
+        $adminPassword = (is_string($envAdminPassword) && trim($envAdminPassword) !== '')
+            ? $envAdminPassword
+            : (app()->environment(['local', 'testing']) ? 'Password123!' : null);
 
-        $adminUser = User::firstOrCreate(
-            ['email' => $adminEmail],
-            [
-                'name' => 'Amir Hassen',
-                'password' => Hash::make($adminPassword),
-                'is_active' => true,
-            ]
-        );
-        $adminUser->roles()->syncWithoutDetaching([$adminRole->id]);
+        $adminUser = User::where('email', $adminEmail)->first();
+        if (! $adminUser) {
+            if ($adminPassword === null) {
+                $this->command?->warn("Skipping admin user seed for [{$adminEmail}]: set SEED_ADMIN_PASSWORD in production.");
+            } else {
+                $adminUser = User::create([
+                    'email' => $adminEmail,
+                    'name' => 'Amir Hassen',
+                    'password' => Hash::make($adminPassword),
+                    'is_active' => true,
+                ]);
+            }
+        }
+        $adminUser?->roles()->syncWithoutDetaching([$adminRole->id]);
 
         // 2. Seed Categorized Technical Skills (no fake percentage UI)
         $skillsData = [
@@ -192,7 +200,7 @@ class DatabaseSeeder extends Seeder
                 'description' => 'Full-stack SaaS helpdesk and billing platform streamlining IT support operations. Combines ticket lifecycle tracking, priority routing, role-based access control, invoice/billing workflows, and reactive Vue 3 + Pinia client state management.',
                 'problem_solved' => 'Fragmented spreadsheets and email threads made tracking support SLAs and associated client billing slow and error-prone. Helpdesk Pro centralizes tickets, role-scoped queues, and billing records in one auditable full-stack platform.',
                 'database_architecture' => 'Normalized MySQL schema linking users, roles, departments, tickets, status transitions, comments, and billing invoices with indexed lookups by assignee, priority, and ticket state.',
-                'thumbnail_url' => null,
+                'thumbnail_url' => '/images/projects/helpdesk-pro.jpeg',
                 'live_demo_url' => null,
                 'github_url' => 'https://github.com/amirhassen-dev/helpdesk-pro',
                 'is_featured' => true,
@@ -207,7 +215,7 @@ class DatabaseSeeder extends Seeder
                 'description' => 'Full-stack bakery commerce and operations platform enabling customers to browse products and place orders online while giving managers branch-level catalog, inventory, and fulfillment visibility across multiple bakery locations.',
                 'problem_solved' => 'Coordinating online orders, product catalogs, and daily stock across multiple bakery branches created fulfillment mismatches. The system separates branch operations cleanly while maintaining a unified storefront and admin portal.',
                 'database_architecture' => 'Multi-branch relational MySQL schema modeling branches, product categories, SKU pricing, branch-scoped order queues, line items, and customer fulfillment statuses with foreign-key integrity.',
-                'thumbnail_url' => null,
+                'thumbnail_url' => '/images/projects/kenean-cake-and-bread.jpeg',
                 'live_demo_url' => null,
                 'github_url' => 'https://github.com/amirhassen-dev/kenean-cake-and-bread',
                 'is_featured' => false,
@@ -222,7 +230,7 @@ class DatabaseSeeder extends Seeder
                 'description' => 'Web-based Property Management System (PMS) engineered for hotel front-desk teams and guests. Supports real-time room inventory availability, reservation booking lifecycles, check-in/check-out tracking, and itemized guest billing.',
                 'problem_solved' => 'Manual reservation ledgers risked double-bookings and billing discrepancies at checkout. Automated date-overlap availability validation and structured guest folio billing eliminate booking conflicts.',
                 'database_architecture' => 'Relational MySQL design covering room types, individual room inventory, reservations with check-in/check-out date ranges, guests, payments, and itemized invoice folios.',
-                'thumbnail_url' => null,
+                'thumbnail_url' => '/images/projects/hotel-management-pms.jpeg',
                 'live_demo_url' => null,
                 'github_url' => 'https://github.com/amirhassen-dev/hotel-management-pms',
                 'is_featured' => false,
@@ -315,7 +323,7 @@ class DatabaseSeeder extends Seeder
                 'about_heading' => 'About Me',
                 'about_lead' => '4th-year Software Engineering student at Wollo University building clean, production-ready full-stack software.',
                 'about_bio' => 'I am a 4th-year Software Engineering student at Wollo University with over 1 year of hands-on experience designing, building, and deploying full-stack software. I specialize in turning complex real-world requirements into clean, production-ready systems—from multi-branch e-commerce and IT helpdesk platforms to cross-platform Flutter apps and machine-learning analytics dashboards. I care deeply about clean RESTful architecture, reliable databases, and thoughtful user interfaces—including bilingual English and Amharic web/mobile experiences.',
-                'avatar_url' => '',
+                'avatar_url' => '/images/avatar.png',
                 'cv_url' => '/api/v1/download-cv',
                 'email' => 'amirhassen2025@gmail.com',
                 'github_url' => 'https://github.com/amirhassen-dev',
@@ -407,7 +415,7 @@ class DatabaseSeeder extends Seeder
             Article::updateOrCreate(['slug' => $art['slug']], $art);
         }
 
-        // 8. Seed Testimonials (editable attribution placeholders)
+        // 8. Seed Testimonials (kept as drafts until real attributions are added in Admin CMS)
         $testimonialsData = [
             [
                 'name' => '[Teammate Name]',
@@ -418,7 +426,7 @@ class DatabaseSeeder extends Seeder
                 'rating' => 5,
                 'quote' => 'Amir has a rare ability to take a complex requirements spec and turn it into a clean, working full-stack system ahead of schedule. From designing normalized MySQL schemas to wiring up fast APIs and polished interfaces, he handles both backend logic and frontend details with real ownership.',
                 'quote_am' => 'አሚር ውስብስብ የሲስተም መስፈርቶችን ወስዶ ከጊዜ ሰሌዳው ቀድሞ ንጹህ እና የሚሰራ ሙሉ ሲስተም የመገንባት ብርቅዬ ችሎታ አለው። ከተደራጀ MySQL ዳታቤዝ እስከ ፈጣን ኤፒአይ እና ውብ ገጽታ ድረስ ሁሉንም በሃላፊነት ይወጣል።',
-                'is_published' => true,
+                'is_published' => false,
                 'sort_order' => 1,
             ],
             [
@@ -430,7 +438,7 @@ class DatabaseSeeder extends Seeder
                 'rating' => 5,
                 'quote' => "Working with Amir on multi-role platforms showed how thorough he is as an engineer. He doesn't just make features work—he thinks through edge cases like role permissions, admin moderation, offline mobile caching, and bilingual usability before they become problems.",
                 'quote_am' => 'ከአሚር ጋር በባለብዙ-ሚና ፕላትፎርሞች ላይ መስራት ምን ያህል ጥንቃቄ የተሞላበት ኢንጂነር እንደሆነ አሳይቷል። ባህሪያትን እንዲሰሩ ከማድረግ ባለፈ የፍቃድ አስተዳደር፣ ሞደሬሽን፣ ኦፍላይን ካሺንግ እና የሁለት ቋንቋ አጠቃቀምን አስቀድሞ ያስባል።',
-                'is_published' => true,
+                'is_published' => false,
                 'sort_order' => 2,
             ],
             [
@@ -442,7 +450,7 @@ class DatabaseSeeder extends Seeder
                 'rating' => 5,
                 'quote' => "Amir communicates clearly, learns new frameworks quickly, and delivers production-ready code. Whether he's troubleshooting a Docker deployment or refining a UI layout so it feels effortless to use, he brings reliability and strong engineering discipline to every build.",
                 'quote_am' => 'አሚር በግልጽ ይግባባል፣ አዳዲስ ፍሬምወርኮችን በፍጥነት ይማራል፣ እንዲሁም ለፕሮዳክሽን ዝግጁ የሆነ ኮድ ያቀርባል። Docker ማስተካከልም ሆነ UI ማሻሻል በእያንዳንዱ ስራ ላይ አስተማማኝነት እና ዲሲፕሊን ያሳያል።',
-                'is_published' => true,
+                'is_published' => false,
                 'sort_order' => 3,
             ],
         ];
@@ -481,7 +489,7 @@ class DatabaseSeeder extends Seeder
                 );
                 ProjectUpdate::firstOrCreate(
                     ['project_id' => $marketwiseProject->id, 'sender_role' => 'admin', 'body' => 'Propensity scoring endpoints and 30-day campaign guardrails integrated into the React 18 workspace.'],
-                    ['user_id' => $adminUser->id, 'is_internal' => false]
+                    ['user_id' => $adminUser?->id, 'is_internal' => false]
                 );
             }
 
@@ -509,7 +517,7 @@ class DatabaseSeeder extends Seeder
                         'access_level' => 'collaborator',
                         'can_view_documents' => true,
                         'can_comment' => true,
-                        'assigned_by' => $adminUser->id,
+                        'assigned_by' => $adminUser?->id,
                         'assigned_at' => now(),
                     ],
                 ]);
@@ -530,7 +538,7 @@ class DatabaseSeeder extends Seeder
                         'access_level' => 'viewer',
                         'can_view_documents' => true,
                         'can_comment' => false,
-                        'assigned_by' => $adminUser->id,
+                        'assigned_by' => $adminUser?->id,
                         'assigned_at' => now(),
                     ],
                 ]);

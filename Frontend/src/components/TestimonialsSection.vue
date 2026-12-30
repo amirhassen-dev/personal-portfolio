@@ -14,7 +14,7 @@
             <span class="dc-eyebrow mb-3 justify-center">{{ t('testimonials_badge', 'TESTIMONIALS') }}</span>
             <h2 class="dc-heading mb-3">{{ t('testimonials_title', 'What Collaborators & Advisors Say') }}</h2>
             <p class="dc-subheading">
-              {{ t('testimonials_subtitle', 'Feedback from project teammates, peer reviewers, and advisors. Attribution labels are editable in the Admin CMS.') }}
+              {{ t('testimonials_subtitle', 'Feedback from project teammates, peer reviewers, and advisors.') }}
             </p>
           </div>
 

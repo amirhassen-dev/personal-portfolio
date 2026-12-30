@@ -18,10 +18,20 @@ class UploadController extends Controller
         $file = $request->file('file');
         $folder = $request->input('folder', 'general');
 
+        $disk = config('filesystems.upload_disk', 'public');
         $filename = Str::random(20) . '.' . $file->getClientOriginalExtension();
-        $path = $file->storeAs("uploads/{$folder}", $filename, 'public');
+        $path = $file->storeAs("uploads/{$folder}", $filename, [
+            'disk' => $disk,
+            'visibility' => 'public',
+        ]);
 
-        $url = Storage::url($path);
+        // Use relative /storage/... in local dev (Vite proxy + same-origin canvas);
+        // use the disk's full public URL on cloud storage (s3/R2) or in production.
+        if ($disk === 'public' && ! app()->isProduction()) {
+            $url = '/storage/' . ltrim($path, '/');
+        } else {
+            $url = Storage::disk($disk)->url($path);
+        }
 
         return response()->json([
             'status' => 'success',

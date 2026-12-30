@@ -70,7 +70,7 @@ const translations = {
     // Testimonials
     testimonials_badge: 'TESTIMONIALS',
     testimonials_title: 'What Collaborators & Advisors Say',
-    testimonials_subtitle: 'Feedback from project teammates, peer reviewers, and advisors. Attribution labels are editable in the Admin CMS.',
+    testimonials_subtitle: 'Feedback from project teammates, peer reviewers, and advisors.',
 
     // About
     about_badge: 'ABOUT & JOURNEY',
