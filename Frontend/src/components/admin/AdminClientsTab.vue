@@ -1,23 +1,25 @@
 <template>
-  <div class="space-y-6">
-    <!-- Sub-view switch -->
-    <div class="flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-2">
+  <div class="space-y-5">
+    <!-- Sub-view Switch & Primary Action -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="inline-flex items-center p-1 rounded-xl bg-slate-100 dark:bg-[#0D1420] border border-slate-200 dark:border-slate-700/40 self-start">
         <button
           type="button"
           @click="subTab = 'clients'"
-          class="px-3.5 py-1.5 rounded-lg text-xs font-mono font-semibold border transition-colors cursor-pointer"
-          :class="subTab === 'clients' ? 'bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border-cyan-500/40' : 'text-slate-600 dark:text-slate-400 border-slate-200 dark:border-white/10 hover:text-slate-900 dark:hover:text-white'"
+          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer"
+          :class="subTab === 'clients' ? 'bg-white dark:bg-[#152234] text-[#0B1220] dark:text-[#F4F7FA] shadow-sm font-semibold' : 'text-slate-600 dark:text-[#A1ACBA] hover:text-[#0B1220] dark:hover:text-[#F4F7FA]'"
         >
-          Client Accounts ({{ clients.length }})
+          <Users class="w-3.5 h-3.5" />
+          <span>Client Accounts ({{ clients.length }})</span>
         </button>
         <button
           type="button"
           @click="subTab = 'roles'; fetchRoles()"
-          class="px-3.5 py-1.5 rounded-lg text-xs font-mono font-semibold border transition-colors cursor-pointer"
-          :class="subTab === 'roles' ? 'bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border-cyan-500/40' : 'text-slate-600 dark:text-slate-400 border-slate-200 dark:border-white/10 hover:text-slate-900 dark:hover:text-white'"
+          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer"
+          :class="subTab === 'roles' ? 'bg-white dark:bg-[#152234] text-[#0B1220] dark:text-[#F4F7FA] shadow-sm font-semibold' : 'text-slate-600 dark:text-[#A1ACBA] hover:text-[#0B1220] dark:hover:text-[#F4F7FA]'"
         >
-          Roles &amp; Permissions
+          <ShieldCheck class="w-3.5 h-3.5" />
+          <span>Roles &amp; Permissions</span>
         </button>
       </div>
 
@@ -25,134 +27,186 @@
         v-if="subTab === 'clients'"
         type="button"
         @click="openClientForm(null)"
-        class="px-3.5 py-1.5 rounded-lg bg-slate-900 dark:bg-cyan-400 text-white dark:text-[#041016] text-xs font-semibold hover:opacity-90 transition-opacity cursor-pointer"
+        class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-[#0B1220] dark:bg-[#24C9CF] text-white dark:text-[#061318] text-xs font-semibold hover:opacity-90 transition-opacity cursor-pointer"
       >
-        {{ showClientForm ? 'Close Form' : '+ New Client Account' }}
+        <UserPlus v-if="!showClientForm" class="w-3.5 h-3.5" />
+        <X v-else class="w-3.5 h-3.5" />
+        <span>{{ showClientForm ? 'Close Form' : 'New Client Account' }}</span>
       </button>
     </div>
 
     <!-- CLIENTS MANAGEMENT -->
-    <div v-if="subTab === 'clients'" class="space-y-5">
+    <div v-if="subTab === 'clients'" class="space-y-4">
+      <!-- Search & Filter -->
+      <div class="flex flex-col sm:flex-row gap-2.5">
+        <div class="relative flex-1">
+          <Search class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <input
+            v-model="clientSearch"
+            type="text"
+            placeholder="Search clients by name, email, or company..."
+            class="dc-input pl-9 py-2 text-xs"
+          />
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button
+            v-for="f in clientFilters"
+            :key="f.id"
+            type="button"
+            @click="clientStatusFilter = f.id"
+            class="px-3 py-2 rounded-xl text-xs font-medium border transition-colors cursor-pointer"
+            :class="clientStatusFilter === f.id ? 'bg-[#0E9AA7]/10 dark:bg-[#24C9CF]/15 text-[#0E9AA7] dark:text-[#24C9CF] border-[#0E9AA7]/35 dark:border-[#24C9CF]/40' : 'bg-white dark:bg-[#101A28] text-slate-600 dark:text-[#A1ACBA] border-slate-200 dark:border-slate-700/40'"
+          >
+            {{ f.label }}
+          </button>
+        </div>
+      </div>
+
       <!-- Create / Edit Form -->
       <form
         v-if="showClientForm"
         @submit.prevent="handleSaveClient"
-        class="p-5 rounded-2xl bg-slate-50 dark:bg-[#080d19] border border-cyan-500/30 space-y-4"
+        class="p-5 rounded-2xl bg-slate-50 dark:bg-[#0D1420] border border-[#0E9AA7]/35 dark:border-[#24C9CF]/35 space-y-4"
       >
-        <div class="flex items-center justify-between">
-          <h5 class="text-xs font-mono font-bold uppercase text-cyan-700 dark:text-cyan-300">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h5 class="text-xs font-mono font-bold uppercase tracking-wider text-[#0E9AA7] dark:text-[#24C9CF]">
             {{ editingClientId ? 'Edit Client Account' : 'Create Client Account' }}
           </h5>
-          <span class="text-[11px] font-mono text-slate-500">Role strictly set to: client</span>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-mono bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+            Role locked to: client
+          </span>
         </div>
 
-        <div v-if="clientError" class="p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-600 dark:text-rose-300 text-xs">
+        <div v-if="clientError" class="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-300 text-xs">
           {{ clientError }}
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div>
-            <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Full Name *</label>
-            <input v-model="clientForm.name" required class="w-full px-3 py-2 rounded-lg bg-white dark:bg-black/40 border border-slate-300 dark:border-white/10 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-cyan-400" />
+            <label class="block text-xs font-medium text-slate-700 dark:text-[#E5ECF2] mb-1">Full Name *</label>
+            <input v-model="clientForm.name" required class="dc-input py-2 text-xs" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Email Address *</label>
-            <input v-model="clientForm.email" type="email" required class="w-full px-3 py-2 rounded-lg bg-white dark:bg-black/40 border border-slate-300 dark:border-white/10 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-cyan-400" />
+            <label class="block text-xs font-medium text-slate-700 dark:text-[#E5ECF2] mb-1">Email Address *</label>
+            <input v-model="clientForm.email" type="email" required class="dc-input py-2 text-xs" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+            <label class="block text-xs font-medium text-slate-700 dark:text-[#E5ECF2] mb-1">
               Password {{ editingClientId ? '(leave blank to keep current)' : '*' }}
             </label>
-            <input v-model="clientForm.password" type="password" :required="!editingClientId" minlength="8" placeholder="Min 8 characters" class="w-full px-3 py-2 rounded-lg bg-white dark:bg-black/40 border border-slate-300 dark:border-white/10 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-cyan-400" />
+            <input v-model="clientForm.password" type="password" :required="!editingClientId" minlength="8" placeholder="Min 8 characters" class="dc-input py-2 text-xs" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Company</label>
-            <input v-model="clientForm.company_name" class="w-full px-3 py-2 rounded-lg bg-white dark:bg-black/40 border border-slate-300 dark:border-white/10 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-cyan-400" />
+            <label class="block text-xs font-medium text-slate-700 dark:text-[#E5ECF2] mb-1">Company</label>
+            <input v-model="clientForm.company_name" class="dc-input py-2 text-xs" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Job Title</label>
-            <input v-model="clientForm.job_title" class="w-full px-3 py-2 rounded-lg bg-white dark:bg-black/40 border border-slate-300 dark:border-white/10 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-cyan-400" />
+            <label class="block text-xs font-medium text-slate-700 dark:text-[#E5ECF2] mb-1">Job Title</label>
+            <input v-model="clientForm.job_title" class="dc-input py-2 text-xs" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Phone</label>
-            <input v-model="clientForm.phone" class="w-full px-3 py-2 rounded-lg bg-white dark:bg-black/40 border border-slate-300 dark:border-white/10 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-cyan-400" />
+            <label class="block text-xs font-medium text-slate-700 dark:text-[#E5ECF2] mb-1">Phone</label>
+            <input v-model="clientForm.phone" class="dc-input py-2 text-xs" />
           </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 items-center">
           <div>
-            <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Internal Notes (Admin only)</label>
-            <input v-model="clientForm.internal_notes" class="w-full px-3 py-2 rounded-lg bg-white dark:bg-black/40 border border-slate-300 dark:border-white/10 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-cyan-400" />
+            <label class="block text-xs font-medium text-slate-700 dark:text-[#E5ECF2] mb-1">Internal Notes (Admin only)</label>
+            <input v-model="clientForm.internal_notes" class="dc-input py-2 text-xs" />
           </div>
-          <label class="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300 pt-4 cursor-pointer">
-            <input v-model="clientForm.is_active" type="checkbox" class="rounded accent-emerald-500" />
-            <span>Account Active (uncheck to suspend &amp; revoke sessions immediately)</span>
+          <label class="flex items-center gap-2 text-xs text-slate-700 dark:text-[#E5ECF2] pt-4 cursor-pointer">
+            <input v-model="clientForm.is_active" type="checkbox" class="rounded accent-[#36D6B0]" />
+            <span>Account active (unchecking suspends &amp; revokes sessions)</span>
           </label>
         </div>
 
         <div class="flex items-center justify-end gap-2">
-          <button type="button" @click="showClientForm = false" class="px-4 py-2 rounded-lg text-xs text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-white/5 cursor-pointer">Cancel</button>
-          <button type="submit" :disabled="savingClient" class="px-5 py-2 rounded-lg bg-gradient-to-r from-cyan-400 to-emerald-400 text-[#041016] text-xs font-bold disabled:opacity-50 cursor-pointer">
+          <button type="button" @click="showClientForm = false" class="dc-btn-secondary py-2 px-4 text-xs">Cancel</button>
+          <button type="submit" :disabled="savingClient" class="dc-btn-primary py-2 px-5 text-xs disabled:opacity-50">
             {{ savingClient ? 'Saving...' : (editingClientId ? 'Update Client' : 'Create Client') }}
           </button>
         </div>
       </form>
 
-      <!-- Clients List -->
+      <!-- Loading / Empty -->
       <div v-if="loadingClients" class="py-10 text-center text-xs text-slate-500 font-mono">Loading client accounts...</div>
-      <div v-else-if="clients.length === 0" class="py-10 text-center text-xs text-slate-500 font-mono">
-        No client accounts yet. Click "+ New Client Account" to create one.
+      <div v-else-if="filteredClients.length === 0" class="py-12 text-center rounded-2xl bg-white dark:bg-[#101A28] border border-dashed border-slate-300 dark:border-slate-700/50">
+        <Users class="w-8 h-8 mx-auto text-slate-300 dark:text-slate-600 mb-2" />
+        <p class="text-xs font-medium text-slate-600 dark:text-[#A1ACBA]">
+          {{ clients.length === 0 ? 'No client accounts yet. Click "New Client Account" to add one.' : 'No clients match your search.' }}
+        </p>
       </div>
 
-      <div v-else class="space-y-4">
+      <!-- Clients Cards -->
+      <div v-else class="space-y-3.5">
         <div
-          v-for="client in clients"
+          v-for="client in filteredClients"
           :key="client.id"
-          class="p-4 rounded-2xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10 space-y-4"
+          class="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#101A28] border border-slate-200 dark:border-slate-700/40 space-y-4"
         >
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="text-sm font-bold text-slate-900 dark:text-white">{{ client.name }}</span>
-                <span class="text-xs font-mono text-cyan-600 dark:text-cyan-400">{{ client.email }}</span>
-                <span
-                  class="px-2 py-0.5 rounded-full text-[10px] font-mono border"
-                  :class="client.is_active ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30' : 'bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/30'"
-                >
-                  {{ client.is_active ? 'Active' : 'Suspended' }}
-                </span>
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 flex items-center justify-center font-display text-xs font-bold shrink-0">
+                {{ getInitials(client.name) }}
               </div>
-              <p class="text-[11px] text-slate-500 mt-0.5">
-                <span v-if="client.client_profile?.company_name">{{ client.client_profile.company_name }}</span>
-                <span v-if="client.client_profile?.job_title"> &middot; {{ client.client_profile.job_title }}</span>
-                <span v-if="client.last_login_at"> &middot; Last login: {{ formatDate(client.last_login_at) }}</span>
-              </p>
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-sm font-bold text-[#0B1220] dark:text-[#F4F7FA]">{{ client.name }}</span>
+                  <span class="text-xs font-mono text-[#0E9AA7] dark:text-[#24C9CF]">{{ client.email }}</span>
+                  <span
+                    class="px-2 py-0.5 rounded-full text-[10px] font-mono border"
+                    :class="client.is_active ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30' : 'bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/30'"
+                  >
+                    {{ client.is_active ? 'Active' : 'Suspended' }}
+                  </span>
+                </div>
+                <p class="text-[11px] text-slate-500 dark:text-[#728091] mt-0.5">
+                  <span v-if="client.client_profile?.company_name">{{ client.client_profile.company_name }}</span>
+                  <span v-if="client.client_profile?.job_title"> &middot; {{ client.client_profile.job_title }}</span>
+                  <span v-if="client.last_login_at"> &middot; Last login: {{ formatDate(client.last_login_at) }}</span>
+                </p>
+              </div>
             </div>
 
-            <div class="flex items-center gap-2">
-              <button type="button" @click="toggleActive(client)" class="px-2.5 py-1 rounded-lg text-[11px] font-medium border border-slate-300 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-white/10 cursor-pointer">
+            <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
+              <button
+                type="button"
+                @click="toggleActive(client)"
+                class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700/50 text-slate-700 dark:text-[#E5ECF2] hover:bg-slate-100 dark:hover:bg-white/[0.06] cursor-pointer transition-colors"
+              >
                 {{ client.is_active ? 'Suspend' : 'Activate' }}
               </button>
-              <button type="button" @click="openClientForm(client)" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 hover:bg-cyan-500/25 cursor-pointer">
-                Edit
+              <button
+                type="button"
+                @click="openClientForm(client)"
+                class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[#0E9AA7]/10 dark:bg-[#24C9CF]/10 text-[#0E9AA7] dark:text-[#24C9CF] hover:bg-[#0E9AA7]/20 dark:hover:bg-[#24C9CF]/20 cursor-pointer transition-colors"
+              >
+                <Pencil class="w-3 h-3" />
+                <span>Edit</span>
               </button>
-              <button type="button" @click="deleteClient(client)" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 cursor-pointer">
-                Delete
+              <button
+                type="button"
+                @click="deleteClient(client)"
+                class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 cursor-pointer transition-colors"
+              >
+                <Trash2 class="w-3 h-3" />
+                <span>Delete</span>
               </button>
             </div>
           </div>
 
-          <!-- Assigned Projects & Per-Project Permissions -->
-          <div class="pt-3 border-t border-slate-200 dark:border-white/10 space-y-2.5">
+          <!-- Assigned Projects & Permissions -->
+          <div class="pt-3 border-t border-slate-200/80 dark:border-slate-700/35 space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="text-[11px] font-mono uppercase tracking-wider text-slate-500">
+              <span class="text-[11px] font-mono uppercase tracking-wider text-slate-500 dark:text-[#728091]">
                 Assigned Projects ({{ (client.assigned_projects || []).length }})
               </span>
 
               <div class="flex items-center gap-1.5">
                 <select
                   v-model="assignSelections[client.id]"
-                  class="px-2.5 py-1 rounded-lg bg-white dark:bg-[#080d19] border border-slate-300 dark:border-white/10 text-[11px] text-slate-800 dark:text-slate-200"
+                  class="px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-[#0D1420] border border-slate-200 dark:border-slate-700/50 text-xs text-slate-800 dark:text-[#E5ECF2]"
                 >
                   <option value="">Assign project...</option>
                   <option v-for="proj in availableProjectsFor(client)" :key="proj.id" :value="proj.id">
@@ -163,42 +217,42 @@
                   type="button"
                   :disabled="!assignSelections[client.id]"
                   @click="handleAssignProject(client)"
-                  class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[11px] font-semibold disabled:opacity-40 cursor-pointer"
+                  class="px-3 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-xs font-semibold disabled:opacity-40 cursor-pointer hover:bg-emerald-500/25 transition-colors"
                 >
                   Assign
                 </button>
               </div>
             </div>
 
-            <div v-if="(client.assigned_projects || []).length === 0" class="text-[11px] text-slate-500 italic">
-              No projects assigned — client cannot view any private project data.
+            <div v-if="(client.assigned_projects || []).length === 0" class="text-[11px] text-slate-500 dark:text-[#728091] italic">
+              No projects assigned &mdash; client cannot view any private project data.
             </div>
 
             <div
               v-for="ap in client.assigned_projects"
               :key="ap.id"
-              class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white dark:bg-[#080d19] border border-slate-200 dark:border-white/10 text-xs"
+              class="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-[#0D1420] border border-slate-200/80 dark:border-slate-700/35 text-xs"
             >
               <div class="min-w-0">
-                <span class="font-semibold text-slate-900 dark:text-white">{{ ap.title }}</span>
-                <span class="ml-2 text-[10px] font-mono text-slate-500">{{ ap.progress_percentage }}% &middot; {{ ap.delivery_status }}</span>
+                <span class="font-semibold text-[#0B1220] dark:text-[#F4F7FA]">{{ ap.title }}</span>
+                <span class="ml-2 text-[10px] font-mono text-slate-500 dark:text-[#728091]">{{ ap.progress_percentage }}% &middot; {{ ap.delivery_status }}</span>
               </div>
 
               <div class="flex flex-wrap items-center gap-3 text-[11px]">
                 <select
                   :value="ap.access_level"
                   @change="updatePerm(client.id, ap.id, { access_level: $event.target.value })"
-                  class="px-2 py-0.5 rounded bg-slate-100 dark:bg-white/5 border border-slate-300 dark:border-white/10 text-[11px] text-slate-700 dark:text-slate-200"
+                  class="px-2 py-1 rounded-lg bg-white dark:bg-[#101A28] border border-slate-200 dark:border-slate-700/50 text-[11px] text-slate-700 dark:text-[#E5ECF2]"
                 >
                   <option value="viewer">Viewer</option>
                   <option value="collaborator">Collaborator</option>
                 </select>
-                <label class="flex items-center gap-1 cursor-pointer text-slate-600 dark:text-slate-300">
-                  <input type="checkbox" :checked="ap.can_view_documents" @change="updatePerm(client.id, ap.id, { can_view_documents: $event.target.checked })" class="accent-cyan-500" />
+                <label class="flex items-center gap-1 cursor-pointer text-slate-600 dark:text-[#A1ACBA]">
+                  <input type="checkbox" :checked="ap.can_view_documents" @change="updatePerm(client.id, ap.id, { can_view_documents: $event.target.checked })" class="accent-[#24C9CF]" />
                   <span>Docs</span>
                 </label>
-                <label class="flex items-center gap-1 cursor-pointer text-slate-600 dark:text-slate-300">
-                  <input type="checkbox" :checked="ap.can_comment" @change="updatePerm(client.id, ap.id, { can_comment: $event.target.checked })" class="accent-emerald-500" />
+                <label class="flex items-center gap-1 cursor-pointer text-slate-600 dark:text-[#A1ACBA]">
+                  <input type="checkbox" :checked="ap.can_comment" @change="updatePerm(client.id, ap.id, { can_comment: $event.target.checked })" class="accent-[#36D6B0]" />
                   <span>Comment</span>
                 </label>
                 <button type="button" @click="unassign(client.id, ap.id)" class="text-rose-500 hover:text-rose-400 font-medium cursor-pointer">
@@ -218,36 +272,36 @@
         v-else
         v-for="roleItem in rolesList"
         :key="roleItem.id"
-        class="p-4 sm:p-5 rounded-2xl bg-slate-50 dark:bg-[#080d19] border border-slate-200 dark:border-white/10 space-y-3"
+        class="p-5 rounded-2xl bg-white dark:bg-[#101A28] border border-slate-200 dark:border-slate-700/40 space-y-4"
       >
-        <div class="flex items-center justify-between">
+        <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h5 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+            <h5 class="text-sm font-bold text-[#0B1220] dark:text-[#F4F7FA] flex items-center gap-2">
               <span>{{ roleItem.display_name }}</span>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-mono bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 border border-cyan-500/30">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-mono bg-[#0E9AA7]/10 dark:bg-[#24C9CF]/10 text-[#0E9AA7] dark:text-[#24C9CF] border border-[#0E9AA7]/30 dark:border-[#24C9CF]/30">
                 {{ roleItem.name }}
               </span>
             </h5>
-            <p class="text-xs text-slate-500 dark:text-slate-400">{{ roleItem.description }} ({{ roleItem.users_count }} users)</p>
+            <p class="text-xs text-slate-500 dark:text-[#A1ACBA] mt-0.5">{{ roleItem.description }} ({{ roleItem.users_count }} users)</p>
           </div>
           <button
             type="button"
             @click="saveRolePermissions(roleItem)"
-            class="px-3.5 py-1.5 rounded-lg bg-slate-900 dark:bg-cyan-400 text-white dark:text-[#041016] text-xs font-semibold cursor-pointer"
+            class="dc-btn-primary py-2 px-4 text-xs"
           >
             Save Permissions
           </button>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
           <label
             v-for="perm in allPermissions"
             :key="perm.id"
-            class="flex items-start gap-2 p-2.5 rounded-xl border text-xs cursor-pointer transition-colors"
+            class="flex items-start gap-2.5 p-3 rounded-xl border text-xs transition-colors"
             :class="
               isPermDisabled(roleItem, perm)
-                ? 'opacity-45 cursor-not-allowed bg-slate-100 dark:bg-white/[0.02] border-slate-200 dark:border-white/5'
-                : 'bg-white dark:bg-white/[0.03] border-slate-200 dark:border-white/10 hover:border-cyan-500/40'
+                ? 'opacity-45 cursor-not-allowed bg-slate-50 dark:bg-[#0D1420]/50 border-slate-200 dark:border-slate-700/25'
+                : 'cursor-pointer bg-slate-50 dark:bg-[#0D1420] border-slate-200 dark:border-slate-700/35 hover:border-[#0E9AA7]/45 dark:hover:border-[#24C9CF]/40'
             "
           >
             <input
@@ -255,11 +309,11 @@
               :disabled="isPermDisabled(roleItem, perm)"
               :checked="(roleSelections[roleItem.id] || []).includes(perm.id)"
               @change="toggleRolePerm(roleItem.id, perm.id, $event.target.checked)"
-              class="mt-0.5 accent-cyan-500"
+              class="mt-0.5 accent-[#24C9CF]"
             />
             <span class="min-w-0">
-              <span class="font-semibold text-slate-800 dark:text-slate-200 block">{{ perm.display_name }}</span>
-              <span class="text-[10px] font-mono text-slate-500 block">{{ perm.name }}</span>
+              <span class="font-semibold text-slate-800 dark:text-[#E5ECF2] block">{{ perm.display_name }}</span>
+              <span class="text-[10px] font-mono text-slate-500 dark:text-[#728091] block">{{ perm.name }}</span>
             </span>
           </label>
         </div>
@@ -269,7 +323,8 @@
 </template>
 
 <script setup>
-import { ref, reactive, onMounted } from 'vue'
+import { ref, reactive, computed, onMounted } from 'vue'
+import { Pencil, Search, ShieldCheck, Trash2, UserPlus, Users, X } from 'lucide-vue-next'
 import { api } from '../../services/api'
 import { useToast } from '../../composables/useToast'
 
@@ -284,6 +339,14 @@ const emit = defineEmits(['clients-updated'])
 const toast = useToast()
 
 const subTab = ref('clients')
+const clientSearch = ref('')
+const clientStatusFilter = ref('all')
+const clientFilters = [
+  { id: 'all', label: 'All' },
+  { id: 'active', label: 'Active' },
+  { id: 'suspended', label: 'Suspended' },
+]
+
 const clients = ref([])
 const loadingClients = ref(false)
 const showClientForm = ref(false)
@@ -307,6 +370,25 @@ const rolesList = ref([])
 const allPermissions = ref([])
 const loadingRoles = ref(false)
 const roleSelections = reactive({})
+
+const filteredClients = computed(() => {
+  const q = clientSearch.value.trim().toLowerCase()
+  return clients.value.filter((c) => {
+    if (clientStatusFilter.value === 'active' && !c.is_active) return false
+    if (clientStatusFilter.value === 'suspended' && c.is_active) return false
+    if (!q) return true
+    return (
+      c.name?.toLowerCase().includes(q) ||
+      c.email?.toLowerCase().includes(q) ||
+      c.client_profile?.company_name?.toLowerCase().includes(q)
+    )
+  })
+})
+
+const getInitials = (name) => {
+  const parts = (name || 'C').trim().split(/\s+/).filter(Boolean)
+  return parts.length ? parts.slice(0, 2).map((p) => p[0].toUpperCase()).join('') : 'CL'
+}
 
 const fetchClients = async () => {
   loadingClients.value = true
