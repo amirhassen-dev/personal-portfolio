@@ -23,6 +23,7 @@ class Project extends Model
         'thumbnail_url',
         'live_demo_url',
         'github_url',
+        'vercel_url',
         'is_featured',
         'delivery_status',
         'progress_percentage',

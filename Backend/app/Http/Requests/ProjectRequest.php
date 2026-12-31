@@ -25,6 +25,7 @@ class ProjectRequest extends FormRequest
             'thumbnail_url' => ['nullable', 'string', 'max:500'],
             'live_demo_url' => ['nullable', 'string', 'max:500'],
             'github_url' => ['nullable', 'string', 'max:500'],
+            'vercel_url' => ['nullable', 'string', 'max:500'],
             'is_featured' => ['boolean'],
             'delivery_status' => ['nullable', 'string', 'in:planning,in_progress,in_review,completed,on_hold'],
             'progress_percentage' => ['nullable', 'integer', 'min:0', 'max:100'],
@@ -48,6 +49,7 @@ class ProjectRequest extends FormRequest
             'thumbnail_url.url' => 'ትክክለኛ የፎቶ URL ያስገቡ (Valid thumbnail URL is required).',
             'live_demo_url.url' => 'ትክክለኛ የቀጥታ ማሳያ URL ያስገቡ (Valid demo URL is required).',
             'github_url.url' => 'ትክክለኛ የGitHub URL ያስገቡ (Valid GitHub URL is required).',
+            'vercel_url.url' => 'ትክክለኛ የVercel URL ያስገቡ (Valid Vercel URL is required).',
             'skill_ids.*.exists' => 'የተመረጠው ክህሎት በዳታቤዝ ውስጥ አልተገኘም (Selected skill not found).',
         ];
     }

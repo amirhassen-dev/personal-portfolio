@@ -49,6 +49,7 @@ const translations = {
     projects_view_case_study: 'Case Study',
     projects_live_demo: 'Live Demo',
     projects_github: 'GitHub',
+    projects_vercel: 'Vercel',
 
     // Tech Stack
     skills_badge: 'TECHNICAL SKILLS',
@@ -140,6 +141,7 @@ const translations = {
     projects_view_case_study: 'ዝርዝር ይመልከቱ',
     projects_live_demo: 'የቀጥታ ማሳያ',
     projects_github: 'GitHub',
+    projects_vercel: 'Vercel',
 
     // Tech Stack
     skills_badge: 'የቴክኒክ ክህሎቶች',

@@ -94,8 +94,18 @@
       <div class="px-6 py-4 bg-slate-50 dark:bg-[#080D14] border-t border-slate-200 dark:border-slate-700/35 flex flex-wrap items-center justify-between gap-3 shrink-0">
         <div class="flex flex-wrap items-center gap-2.5">
           <a
-            v-if="project.live_demo_url"
-            :href="project.live_demo_url"
+            v-if="vercelHref"
+            :href="vercelHref"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center justify-center gap-2 py-2 px-4 rounded-xl text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 dark:bg-white dark:text-[#0B1220] dark:hover:bg-[#E5ECF2] border border-slate-900 dark:border-white transition-colors whitespace-nowrap"
+          >
+            <TechIcons name="vercel" custom-class="w-3 h-3" />
+            <span>Vercel</span>
+          </a>
+          <a
+            v-if="demoHref"
+            :href="demoHref"
             target="_blank"
             rel="noopener noreferrer"
             class="dc-btn-primary text-xs py-2 px-4"
@@ -104,8 +114,8 @@
             <span>&nearr;</span>
           </a>
           <a
-            v-if="project.github_url"
-            :href="project.github_url"
+            v-if="githubHref"
+            :href="githubHref"
             target="_blank"
             rel="noopener noreferrer"
             class="dc-btn-secondary text-xs py-2 px-4"
@@ -129,10 +139,11 @@
 </template>
 
 <script setup>
-import { onMounted, onUnmounted } from 'vue'
+import { computed, onMounted, onUnmounted } from 'vue'
 import TechIcons from './TechIcons.vue'
 import OptimizedImage from './OptimizedImage.vue'
 import ProjectPreviewArt from './ProjectPreviewArt.vue'
+import { safeExternalUrl } from '../utils/urlHelpers'
 
 const props = defineProps({
   project: {
@@ -142,6 +153,19 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['close'])
+
+const githubHref = computed(() => safeExternalUrl(props.project?.github_url))
+const vercelHref = computed(() => {
+  const explicit = safeExternalUrl(props.project?.vercel_url)
+  if (explicit) return explicit
+  const demo = safeExternalUrl(props.project?.live_demo_url)
+  return demo && /vercel\.app/i.test(demo) ? demo : ''
+})
+const demoHref = computed(() => {
+  const demo = safeExternalUrl(props.project?.live_demo_url)
+  if (!demo || demo === vercelHref.value) return ''
+  return demo
+})
 
 const handleKeydown = (e) => {
   if (e.key === 'Escape' && props.project) emit('close')

@@ -623,17 +623,21 @@
 
                       <div class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-3 content-center">
                         <div>
-                          <label class="block text-xs font-medium text-slate-700 dark:text-[#E5ECF2] mb-1">Live Demo URL</label>
-                          <input
-                            v-model="projectForm.live_demo_url"
-                            placeholder="https://..."
-                            class="dc-input py-2 text-xs"
-                            :class="projectErrors.live_demo_url ? '!border-rose-500' : ''"
-                          />
-                          <span v-if="projectErrors.live_demo_url" class="text-[11px] text-rose-500 mt-1 block">{{ projectErrors.live_demo_url[0] }}</span>
-                        </div>
-                        <div>
-                          <label class="block text-xs font-medium text-slate-700 dark:text-[#E5ECF2] mb-1">GitHub URL</label>
+                          <div class="flex items-center justify-between mb-1">
+                            <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 dark:text-[#E5ECF2]">
+                              <TechIcons name="github" custom-class="w-3.5 h-3.5" />
+                              <span>GitHub URL</span>
+                            </label>
+                            <a
+                              v-if="normalizeLinkPreview(projectForm.github_url)"
+                              :href="normalizeLinkPreview(projectForm.github_url)"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              class="text-[10px] font-mono text-[#0E9AA7] dark:text-[#24C9CF] hover:underline"
+                            >
+                              Test &nearr;
+                            </a>
+                          </div>
                           <input
                             v-model="projectForm.github_url"
                             placeholder="https://github.com/..."
@@ -641,6 +645,51 @@
                             :class="projectErrors.github_url ? '!border-rose-500' : ''"
                           />
                           <span v-if="projectErrors.github_url" class="text-[11px] text-rose-500 mt-1 block">{{ projectErrors.github_url[0] }}</span>
+                        </div>
+                        <div>
+                          <div class="flex items-center justify-between mb-1">
+                            <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 dark:text-[#E5ECF2]">
+                              <TechIcons name="vercel" custom-class="w-3 h-3" />
+                              <span>Vercel URL</span>
+                            </label>
+                            <a
+                              v-if="normalizeLinkPreview(projectForm.vercel_url)"
+                              :href="normalizeLinkPreview(projectForm.vercel_url)"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              class="text-[10px] font-mono text-[#0E9AA7] dark:text-[#24C9CF] hover:underline"
+                            >
+                              Test &nearr;
+                            </a>
+                          </div>
+                          <input
+                            v-model="projectForm.vercel_url"
+                            placeholder="https://your-project.vercel.app"
+                            class="dc-input py-2 text-xs"
+                            :class="projectErrors.vercel_url ? '!border-rose-500' : ''"
+                          />
+                          <span v-if="projectErrors.vercel_url" class="text-[11px] text-rose-500 mt-1 block">{{ projectErrors.vercel_url[0] }}</span>
+                        </div>
+                        <div class="sm:col-span-2">
+                          <div class="flex items-center justify-between mb-1">
+                            <label class="block text-xs font-medium text-slate-700 dark:text-[#E5ECF2]">Live Demo URL (optional — for non-Vercel domains)</label>
+                            <a
+                              v-if="normalizeLinkPreview(projectForm.live_demo_url)"
+                              :href="normalizeLinkPreview(projectForm.live_demo_url)"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              class="text-[10px] font-mono text-[#0E9AA7] dark:text-[#24C9CF] hover:underline"
+                            >
+                              Test &nearr;
+                            </a>
+                          </div>
+                          <input
+                            v-model="projectForm.live_demo_url"
+                            placeholder="https://..."
+                            class="dc-input py-2 text-xs"
+                            :class="projectErrors.live_demo_url ? '!border-rose-500' : ''"
+                          />
+                          <span v-if="projectErrors.live_demo_url" class="text-[11px] text-rose-500 mt-1 block">{{ projectErrors.live_demo_url[0] }}</span>
                         </div>
                       </div>
                     </div>
@@ -735,17 +784,37 @@
                             </span>
                           </div>
                           <p class="text-xs text-slate-600 dark:text-[#A1ACBA] line-clamp-1 max-w-xl">{{ proj.summary }}</p>
-                          <div v-if="proj.skills && proj.skills.length" class="flex flex-wrap items-center gap-1 mt-1.5">
+                          <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
                             <span
-                              v-for="sk in proj.skills.slice(0, 4)"
+                              v-for="sk in (proj.skills || []).slice(0, 4)"
                               :key="sk.id || sk.name"
                               class="px-1.5 py-0.5 rounded text-[10px] font-mono bg-slate-100 dark:bg-white/[0.05] text-slate-600 dark:text-[#A1ACBA]"
                             >
                               {{ sk.name }}
                             </span>
-                            <span v-if="proj.skills.length > 4" class="text-[10px] font-mono text-slate-400">
+                            <span v-if="(proj.skills || []).length > 4" class="text-[10px] font-mono text-slate-400">
                               +{{ proj.skills.length - 4 }}
                             </span>
+                            <a
+                              v-if="normalizeLinkPreview(proj.github_url)"
+                              :href="normalizeLinkPreview(proj.github_url)"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-mono border border-slate-200 dark:border-slate-700/50 text-slate-600 dark:text-[#E5ECF2] hover:border-[#0E9AA7] dark:hover:border-[#24C9CF]"
+                            >
+                              <TechIcons name="github" custom-class="w-3 h-3" />
+                              <span>GitHub</span>
+                            </a>
+                            <a
+                              v-if="normalizeLinkPreview(proj.vercel_url)"
+                              :href="normalizeLinkPreview(proj.vercel_url)"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold bg-slate-900 text-white dark:bg-white dark:text-[#0B1220] hover:opacity-85"
+                            >
+                              <TechIcons name="vercel" custom-class="w-2.5 h-2.5" />
+                              <span>Vercel</span>
+                            </a>
                           </div>
                         </div>
                       </div>
@@ -1358,6 +1427,7 @@ import AdminOverviewTab from './admin/AdminOverviewTab.vue'
 import AdminClientsTab from './admin/AdminClientsTab.vue'
 import AdminContentTab from './admin/AdminContentTab.vue'
 import AdminProjectDeliveryDrawer from './admin/AdminProjectDeliveryDrawer.vue'
+import TechIcons from './TechIcons.vue'
 
 const toast = useToast()
 const { user, isAuthenticated, isAdmin, logout } = useAuth()
@@ -1514,6 +1584,7 @@ const projectForm = reactive({
   thumbnail_url: '',
   live_demo_url: '',
   github_url: '',
+  vercel_url: '',
   is_featured: false,
   sort_order: 0,
   skill_ids: [],
@@ -1823,6 +1894,7 @@ const openProjectForm = (proj = null) => {
     projectForm.thumbnail_url = proj.thumbnail_url || ''
     projectForm.live_demo_url = proj.live_demo_url || ''
     projectForm.github_url = proj.github_url || ''
+    projectForm.vercel_url = proj.vercel_url || ''
     projectForm.is_featured = !!proj.is_featured
     projectForm.sort_order = proj.sort_order || 0
     projectForm.skill_ids = proj.skills ? proj.skills.map((s) => s.id) : []
@@ -1840,6 +1912,7 @@ const openProjectForm = (proj = null) => {
     projectForm.thumbnail_url = ''
     projectForm.live_demo_url = ''
     projectForm.github_url = ''
+    projectForm.vercel_url = ''
     projectForm.is_featured = false
     projectForm.sort_order = 0
     projectForm.skill_ids = []

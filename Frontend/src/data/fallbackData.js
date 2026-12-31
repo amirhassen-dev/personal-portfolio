@@ -47,6 +47,7 @@ export const defaultProjects = [
     thumbnail_url: '',
     live_demo_url: '',
     github_url: '',
+    vercel_url: '',
     is_featured: true,
     sort_order: 1,
     skills: [
@@ -72,6 +73,7 @@ export const defaultProjects = [
     thumbnail_url: '',
     live_demo_url: '',
     github_url: '',
+    vercel_url: '',
     is_featured: true,
     sort_order: 2,
     skills: [
@@ -95,6 +97,7 @@ export const defaultProjects = [
     thumbnail_url: '/images/projects/helpdesk-pro.jpeg',
     live_demo_url: '',
     github_url: 'https://github.com/amirhassen-dev/helpdesk-pro',
+    vercel_url: '',
     is_featured: true,
     sort_order: 3,
     skills: [
@@ -117,6 +120,7 @@ export const defaultProjects = [
     thumbnail_url: '/images/projects/kenean-cake-and-bread.jpeg',
     live_demo_url: '',
     github_url: 'https://github.com/amirhassen-dev/kenean-cake-and-bread',
+    vercel_url: '',
     is_featured: false,
     sort_order: 4,
     skills: [
@@ -138,6 +142,7 @@ export const defaultProjects = [
     thumbnail_url: '/images/projects/hotel-management-pms.jpeg',
     live_demo_url: '',
     github_url: 'https://github.com/amirhassen-dev/hotel-management-pms',
+    vercel_url: '',
     is_featured: false,
     sort_order: 5,
     skills: [
@@ -159,6 +164,7 @@ export const defaultProjects = [
     thumbnail_url: '',
     live_demo_url: '',
     github_url: 'https://github.com/amirhassen-dev/personal-portfolio',
+    vercel_url: '',
     is_featured: false,
     sort_order: 6,
     skills: [

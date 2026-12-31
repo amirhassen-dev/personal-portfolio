@@ -98,13 +98,13 @@
           </svg>
         </button>
 
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-1.5">
           <a
             v-if="githubHref"
             :href="githubHref"
             target="_blank"
             rel="noopener noreferrer"
-            class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700/45 text-slate-700 dark:text-[#E5ECF2] hover:border-[#0E9AA7] dark:hover:border-[#24C9CF] hover:text-[#0E9AA7] dark:hover:text-[#24C9CF] transition-colors"
+            class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700/45 text-slate-700 dark:text-[#E5ECF2] hover:border-[#0E9AA7] dark:hover:border-[#24C9CF] hover:text-[#0E9AA7] dark:hover:text-[#24C9CF] transition-colors whitespace-nowrap"
             :aria-label="`${project.title} source code on GitHub`"
           >
             <TechIcons name="github" custom-class="w-3.5 h-3.5" />
@@ -112,11 +112,23 @@
           </a>
 
           <a
+            v-if="vercelHref"
+            :href="vercelHref"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 dark:bg-white dark:text-[#0B1220] dark:hover:bg-[#E5ECF2] border border-slate-900 dark:border-white transition-colors whitespace-nowrap"
+            :aria-label="`${project.title} deployed on Vercel`"
+          >
+            <TechIcons name="vercel" custom-class="w-3 h-3" />
+            <span>{{ t('projects_vercel', 'Vercel') }}</span>
+          </a>
+
+          <a
             v-if="demoHref"
             :href="demoHref"
             target="_blank"
             rel="noopener noreferrer"
-            class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[#0E9AA7]/10 dark:bg-[#24C9CF]/15 border border-[#0E9AA7]/35 dark:border-[#24C9CF]/40 text-[#0E9AA7] dark:text-[#24C9CF] hover:bg-[#24C9CF] hover:text-[#061318] transition-colors"
+            class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[#0E9AA7]/10 dark:bg-[#24C9CF]/15 border border-[#0E9AA7]/35 dark:border-[#24C9CF]/40 text-[#0E9AA7] dark:text-[#24C9CF] hover:bg-[#24C9CF] hover:text-[#061318] transition-colors whitespace-nowrap"
             :aria-label="`${project.title} live demo`"
           >
             <span>{{ t('projects_live_demo', 'Live Demo') }}</span>
@@ -169,5 +181,15 @@ const badgeLabel = computed(() => {
 })
 
 const githubHref = computed(() => safeExternalUrl(props.project.github_url))
-const demoHref = computed(() => safeExternalUrl(props.project.live_demo_url))
+const vercelHref = computed(() => {
+  const explicit = safeExternalUrl(props.project.vercel_url)
+  if (explicit) return explicit
+  const demo = safeExternalUrl(props.project.live_demo_url)
+  return demo && /vercel\.app/i.test(demo) ? demo : ''
+})
+const demoHref = computed(() => {
+  const demo = safeExternalUrl(props.project.live_demo_url)
+  if (!demo || demo === vercelHref.value) return ''
+  return demo
+})
 </script>
